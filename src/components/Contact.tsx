@@ -9,8 +9,12 @@ const Contact = () => {
     name: '',
     email: '',
     subject: '',
-    message: ''
+    message: '',
+    website: '' // honeypot — humans never see or fill this
   });
+
+  // Set once on mount; server rejects submissions faster than a human could type
+  const [startedAt] = useState(() => Date.now());
   
   const [submitState, setSubmitState] = useState<{
     submitting: boolean;
@@ -48,13 +52,15 @@ const Contact = () => {
           name: formData.name,
           email: formData.email,
           subject: formData.subject,
-          message: formData.message
+          message: formData.message,
+          website: formData.website,
+          startedAt
         }),
       });
 
       if (response.ok) {
         setSubmitState({ submitting: false, succeeded: true, error: null });
-        setFormData({ name: '', email: '', subject: '', message: '' });
+        setFormData({ name: '', email: '', subject: '', message: '', website: '' });
         
         // Reset success message after 5 seconds
         setTimeout(() => {
@@ -226,6 +232,20 @@ const Contact = () => {
             <h3 className="text-2xl font-bold mb-6">Send a Message</h3>
             
             <form onSubmit={handleSubmit} className="space-y-6">
+              {/* Honeypot — invisible to humans, irresistible to bots */}
+              <div aria-hidden="true" className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden">
+                <label htmlFor="website">Website</label>
+                <input
+                  type="text"
+                  id="website"
+                  name="website"
+                  value={formData.website}
+                  onChange={handleInputChange}
+                  tabIndex={-1}
+                  autoComplete="off"
+                />
+              </div>
+
               <div className="grid md:grid-cols-2 gap-6">
                 <div>
                   <label htmlFor="name" className="block text-sm font-semibold mb-2">
