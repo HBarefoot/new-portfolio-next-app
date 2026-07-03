@@ -21,7 +21,7 @@ export default function PrivacyPolicy() {
               doing business as <strong>Barefoot Digital</strong>
             </p>
             <p className="mt-2 text-sm text-gray-500 dark:text-gray-500">
-              Effective Date: June 28, 2026 &middot; Last Updated: June 28, 2026
+              Effective Date: June 28, 2026 &middot; Last Updated: July 3, 2026
             </p>
           </div>
 
@@ -437,7 +437,35 @@ export default function PrivacyPolicy() {
               to your inquiries) are not marketing communications.
             </p>
 
-            <h2>12. International Data Transfers</h2>
+            <h2>12. SMS / Text Messaging Program</h2>
+            <p>
+              We offer conversational text messaging from our business phone number. You opt
+              in by texting our number first or by calling us (if we miss your call, we send
+              a single text inviting you to continue the conversation by SMS). We do not send
+              unsolicited or promotional text messages.
+            </p>
+            <ul>
+              <li>
+                <strong>No mobile information sharing:</strong> No mobile information will be
+                shared with third parties or affiliates for marketing or promotional
+                purposes. Text messaging originator opt-in data and consent will not be
+                shared with any third parties.
+              </li>
+              <li>
+                <strong>Message frequency:</strong> varies by conversation; messages are sent
+                only in response to your inquiries.
+              </li>
+              <li>
+                <strong>Message and data rates may apply.</strong>
+              </li>
+              <li>
+                <strong>Opt out:</strong> reply <strong>STOP</strong> at any time to cancel.
+                Reply <strong>HELP</strong> for assistance, or contact{' '}
+                <a href="mailto:info@barefootdigital.dev">info@barefootdigital.dev</a>.
+              </li>
+            </ul>
+
+            <h2>13. International Data Transfers</h2>
             <p>
               We are based in the United States, and personal information we process is stored
               and processed in the United States. If you access the Website from outside the
@@ -446,14 +474,14 @@ export default function PrivacyPolicy() {
               safeguards (such as Standard Contractual Clauses) for international transfers.
             </p>
 
-            <h2>13. Changes to This Policy</h2>
+            <h2>14. Changes to This Policy</h2>
             <p>
               We may update this Privacy Policy from time to time. We will post the updated
               version on this page with a revised &ldquo;Last Updated&rdquo; date and, for
               material changes, provide additional notice where required.
             </p>
 
-            <h2>14. Contact Us</h2>
+            <h2>15. Contact Us</h2>
             <p>
               <strong>Astral Events Miami LLC d/b/a Barefoot Digital</strong>
               <br />

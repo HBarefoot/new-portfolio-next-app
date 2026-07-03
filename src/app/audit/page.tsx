@@ -253,6 +253,12 @@ export default function AuditPage() {
                         >
                             Not ready for the audit? Start with the free AI Readiness Assessment.
                         </Link>
+                        <Link
+                            href="/demos/website-audit"
+                            className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                        >
+                            Looking for the free website performance audit? It moved here.
+                        </Link>
                     </div>
                 </div>
             </section>
