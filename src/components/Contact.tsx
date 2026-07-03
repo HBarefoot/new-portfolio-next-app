@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { Mail, Phone, MapPin, Send, Github, Linkedin, Globe, CheckCircle, AlertCircle } from 'lucide-react';
+import { Mail, Phone, MapPin, Send, Github, Linkedin, Globe, CheckCircle, AlertCircle, MessageSquare } from 'lucide-react';
 import { useState } from 'react';
 
 const Contact = () => {
@@ -191,6 +191,43 @@ const Contact = () => {
                   </div>
                 </motion.a>
               ))}
+
+              {/* SMS opt-in CTA + disclosure */}
+              <motion.div
+                initial={{ opacity: 0, x: -30 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.6, delay: contactInfo.length * 0.1 }}
+                viewport={{ once: true }}
+                className="p-4 bg-gray-800 rounded-lg"
+              >
+                <div className="flex items-center">
+                  <div className="w-12 h-12 rounded-lg bg-gradient-to-r from-teal-500 to-teal-600 flex items-center justify-center text-white mr-4">
+                    <MessageSquare className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <div className="font-semibold text-white">Text or call us</div>
+                    <a
+                      href="tel:+19542809309"
+                      className="text-gray-300 text-sm hover:text-blue-400 transition-colors"
+                    >
+                      +1 (954) 280-9309
+                    </a>
+                  </div>
+                </div>
+                <p className="mt-3 text-xs text-gray-400 leading-relaxed">
+                  By texting Barefoot Digital, you agree to receive conversational SMS replies.
+                  Message frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out,
+                  HELP for help. See our{' '}
+                  <a href="/privacy" className="underline hover:text-white transition-colors">
+                    Privacy Policy
+                  </a>{' '}
+                  and{' '}
+                  <a href="/terms" className="underline hover:text-white transition-colors">
+                    Terms
+                  </a>
+                  .
+                </p>
+              </motion.div>
             </div>
 
             {/* Social Links */}

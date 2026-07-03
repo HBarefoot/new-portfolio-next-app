@@ -70,6 +70,23 @@ export function Footer() {
             <span aria-hidden="true">·</span>
             <span>Client data stays in your own infrastructure</span>
           </div>
+          <p className="mx-auto mt-4 max-w-3xl text-xs leading-relaxed text-muted-foreground">
+            Text or call us:{" "}
+            <a href="tel:+19542809309" className="transition-colors hover:text-foreground">
+              +1 (954) 280-9309
+            </a>
+            . By texting Barefoot Digital, you agree to receive conversational SMS replies. Message
+            frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. See
+            our{" "}
+            <Link href="/privacy" className="underline transition-colors hover:text-foreground">
+              Privacy Policy
+            </Link>{" "}
+            and{" "}
+            <Link href="/terms" className="underline transition-colors hover:text-foreground">
+              Terms
+            </Link>
+            .
+          </p>
           <p className="mt-4 text-xs text-muted-foreground">
             {new Date().getFullYear()} Barefoot Digital. All rights reserved.
           </p>
