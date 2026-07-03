@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight, Anchor, Cpu, TrendingUp, Image as ImageIcon, Shield, Calculator, ClipboardCheck, ScanLine, Workflow } from 'lucide-react';
+import { ArrowRight, Anchor, Cpu, TrendingUp, Image as ImageIcon, Shield, Calculator, ClipboardCheck, ScanLine, Workflow, Gauge } from 'lucide-react';
 
 const demos = [
     {
@@ -64,6 +64,13 @@ const demos = [
         icon: Shield,
         href: '/demos/client-portal',
         tags: ['SaaS', 'Dashboard', 'Secure']
+    },
+    {
+        title: 'Website Performance Audit',
+        description: 'Lighthouse-powered audit tool. Scores any URL on performance, accessibility, best practices, and SEO — then maps it to business impact.',
+        icon: Gauge,
+        href: '/demos/website-audit',
+        tags: ['Lighthouse', 'Core Web Vitals', 'Performance']
     }
 ];
 

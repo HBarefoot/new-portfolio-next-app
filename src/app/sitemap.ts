@@ -64,6 +64,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Static pages
   const staticPaths = [
     { path: '', priority: 1, changeFrequency: 'weekly' as const },
+    { path: '/audit', priority: 0.8, changeFrequency: 'monthly' as const },
     { path: '/blog', priority: 0.9, changeFrequency: 'daily' as const },
     { path: '/case-studies', priority: 0.9, changeFrequency: 'weekly' as const },
     { path: '/privacy', priority: 0.3, changeFrequency: 'yearly' as const },

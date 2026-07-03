@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Search, Brain, Code2, GraduationCap } from "lucide-react"
 import { motion } from "framer-motion"
@@ -10,6 +11,7 @@ const services = [
     title: "AI Readiness Audit",
     description:
       "A flat-fee diagnostic that maps where AI can help your operations — and where it can't yet — with a prioritized, actionable roadmap.",
+    href: "/audit",
   },
   {
     icon: Brain,
@@ -81,8 +83,8 @@ export function ServicesSection() {
           viewport={{ once: true }}
           className="grid gap-6 md:grid-cols-2"
         >
-          {services.map((service) => (
-            <motion.div key={service.title} variants={itemVariants}>
+          {services.map((service) => {
+            const card = (
               <Card className="group h-full border-border/50 bg-card transition-colors hover:border-border hover:bg-secondary/30">
                 <CardHeader>
                   <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-green-500/10">
@@ -96,8 +98,20 @@ export function ServicesSection() {
                   </CardDescription>
                 </CardContent>
               </Card>
-            </motion.div>
-          ))}
+            )
+
+            return (
+              <motion.div key={service.title} variants={itemVariants}>
+                {"href" in service && service.href ? (
+                  <Link href={service.href} className="block h-full">
+                    {card}
+                  </Link>
+                ) : (
+                  card
+                )}
+              </motion.div>
+            )
+          })}
         </motion.div>
       </div>
     </section>
