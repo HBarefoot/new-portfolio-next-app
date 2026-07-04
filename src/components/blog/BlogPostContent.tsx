@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
@@ -8,13 +8,10 @@ import { Calendar, Clock, Tag, ArrowLeft, Briefcase, Copy, Check } from 'lucide-
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { BlogPost } from '@/types/blog';
-import { getBlogPost } from '@/lib/strapi-api';
-import { getStrapiMediaUrl, StrapiImage, StrapiEntity } from '@/types/strapi';
 import ShareButtons from '@/components/ShareButtons';
 // Translations for the blog post page
 const translations = {
   en: {
-    loading: 'Loading...',
     notFoundTitle: 'Post Not Found',
     notFoundMessage: "The blog post you're looking for doesn't exist.",
     backToBlog: 'Back to Blog',
@@ -134,89 +131,25 @@ const MarkdownComponents = {
 };
 
 interface BlogPostContentProps {
-  slug: string;
-  locale: string;
+  post: BlogPost | null;
+  shareUrl: string;
 }
 
-export default function BlogPostContent({ slug, locale }: BlogPostContentProps) {
+export default function BlogPostContent({ post, shareUrl }: BlogPostContentProps) {
   const t = translations.en;
   const blogPath = '/blog';
 
-  const [post, setPost] = useState<BlogPost | null>(null);
-  const [loading, setLoading] = useState(true);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
-  const [shareUrl, setShareUrl] = useState('');
-
-  useEffect(() => {
-    // Construct the canonical blog post URL for sharing,
-    // using origin + localized blog path + slug so it's correct
-    // regardless of how the page was accessed.
-    const localizedBlogPath = '/blog';
-    const fullUrl = `${window.location.origin}${localizedBlogPath}/${slug}`;
-    setShareUrl(fullUrl);
-  }, [locale, slug]);
-
-  useEffect(() => {
-    fetchPost();
-  }, [slug, locale]);
-
-  const fetchPost = async () => {
-    try {
-      const strapiPosts = await getBlogPost(slug, locale);
-
-      if (strapiPosts && strapiPosts.length > 0) {
-        const strapiPost = strapiPosts[0];
-
-        // Strapi v5 uses flat structure - no attributes wrapper
-        // But types in StrapiBlogPost use union types for flexibility
-        // We need to cast or check type to access properties safely
-
-        const authorData = strapiPost?.author as any;
-        const categoryData = strapiPost?.category as any;
-        const coverImageData = strapiPost?.coverImage as any;
-
-        const coverUrl = coverImageData?.url || coverImageData?.data?.attributes?.url || null;
-        const avatarUrl = authorData?.avatar?.url || authorData?.avatar?.data?.attributes?.url || null;
-
-        // Transform to BlogPost format
-        const transformedPost: BlogPost = {
-          id: strapiPost.id?.toString() || strapiPost.documentId || `post-${Math.random()}`,
-          slug: strapiPost.slug,
-          title: strapiPost.title,
-          excerpt: strapiPost.excerpt,
-          content: strapiPost.content,
-          coverImage: getStrapiMediaUrl(coverUrl),
-          author: {
-            name: authorData?.name || 'Henry Barefoot',
-            avatar: getStrapiMediaUrl(avatarUrl),
-            bio: authorData?.bio
-          },
-          tags: Array.isArray(strapiPost.tags) ? strapiPost.tags : [],
-          category: categoryData?.name || 'Development',
-          publishedAt: strapiPost.publishedAt,
-          updatedAt: strapiPost.updatedAt,
-          readingTime: strapiPost.readingTime || 5,
-          sourceWikiPage: strapiPost.sourceWikiPage,
-          codeSnippets: strapiPost.codeSnippets || [],
-          businessContext: strapiPost.businessContext,
-          industry: strapiPost.industry
-        };
-
-        setPost(transformedPost);
-      }
-    } catch (error) {
-      console.error('Failed to fetch post:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const formatDate = (dateString: string) => {
+    // Pin the timezone so server (UTC) and client render the same string —
+    // otherwise the date differs by the viewer's TZ and hydration mismatches.
     return new Date(dateString).toLocaleDateString('en-US', {
       weekday: 'long',
       year: 'numeric',
       month: 'long',
-      day: 'numeric'
+      day: 'numeric',
+      timeZone: 'UTC'
     });
   };
 
@@ -225,14 +158,6 @@ export default function BlogPostContent({ slug, locale }: BlogPostContentProps) 
     setCopiedIndex(index);
     setTimeout(() => setCopiedIndex(null), 2000);
   };
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
-      </div>
-    );
-  }
 
   if (!post) {
     return (

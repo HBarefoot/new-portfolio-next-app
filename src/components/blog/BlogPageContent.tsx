@@ -1,19 +1,16 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Calendar, Clock, Tag, ArrowRight, Search, Filter } from 'lucide-react';
 import { BlogPost, BlogCategory } from '@/types/blog';
-import { getBlogPosts, getBlogCategories } from '@/lib/strapi-api';
-import { getStrapiMediaUrl } from '@/types/strapi';
 const translations = {
   en: {
     title: 'Daily Dev Log',
     subtitle: 'Building solutions for real business problems. Code, insights, and lessons learned from the trenches.',
     searchPlaceholder: 'Search posts...',
     allCategories: 'All Categories',
-    loading: 'Loading...',
     noPosts: 'No Posts Yet',
     noPostsDescription: 'Blog posts will appear here as they are automatically generated from my daily development work.',
     noMatchingPosts: 'No posts match your search criteria.',
@@ -25,80 +22,15 @@ const translations = {
 };
 
 interface BlogPageContentProps {
-  locale: string;
+  posts: BlogPost[];
+  categories: BlogCategory[];
 }
 
-export default function BlogPageContent({ locale }: BlogPageContentProps) {
+export default function BlogPageContent({ posts, categories }: BlogPageContentProps) {
   const t = translations.en;
 
-  const [posts, setPosts] = useState<BlogPost[]>([]);
-  const [categories, setCategories] = useState<BlogCategory[]>([]);
-  const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
-
-  useEffect(() => {
-    fetchData();
-  }, [locale]);
-
-  const fetchData = async () => {
-    try {
-      // Fetch posts and categories from Strapi in parallel
-      const [strapiBlogPosts, strapiCategories] = await Promise.all([
-        getBlogPosts({ locale }),
-        getBlogCategories()
-      ]);
-
-      // Transform Strapi data to BlogPost format
-      const transformedPosts: BlogPost[] = strapiBlogPosts
-        .filter((post: any) => post && post.title)
-        .map((post: any) => {
-          const authorData = post?.author;
-          const categoryData = post?.category;
-          const coverImageData = post?.coverImage;
-
-          return {
-            id: post.id?.toString() || post.documentId,
-            slug: post.slug,
-            title: post.title,
-            excerpt: post.excerpt,
-            content: post.content,
-            coverImage: getStrapiMediaUrl(coverImageData?.url),
-            author: {
-              name: authorData?.name || 'Henry Barefoot',
-              avatar: getStrapiMediaUrl(authorData?.avatar?.url),
-              bio: authorData?.bio
-            },
-            tags: Array.isArray(post.tags) ? post.tags : [],
-            category: categoryData?.name || 'Development',
-            publishedAt: post.publishedAt,
-            updatedAt: post.updatedAt,
-            readingTime: post.readingTime || 5,
-            sourceWikiPage: post.sourceWikiPage,
-            codeSnippets: post.codeSnippets || [],
-            businessContext: post.businessContext,
-            industry: post.industry
-          };
-        });
-
-      // Transform categories
-      const transformedCategories: BlogCategory[] = strapiCategories
-        .filter((cat: any) => cat && cat.name)
-        .map((cat: any) => ({
-          name: cat?.name || 'Uncategorized',
-          slug: cat?.slug || 'uncategorized',
-          description: cat?.description || '',
-          count: cat?.blog_posts?.length || 0
-        }));
-
-      setPosts(transformedPosts);
-      setCategories(transformedCategories);
-    } catch (error) {
-      console.error('Failed to fetch posts:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const filteredPosts = posts.filter(post => {
     const matchesSearch = post.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -109,10 +41,13 @@ export default function BlogPageContent({ locale }: BlogPageContentProps) {
   });
 
   const formatDate = (dateString: string) => {
+    // Pin the timezone so server (UTC) and client render the same string —
+    // otherwise the date differs by the viewer's TZ and hydration mismatches.
     return new Date(dateString).toLocaleDateString('en-US', {
       year: 'numeric',
       month: 'long',
-      day: 'numeric'
+      day: 'numeric',
+      timeZone: 'UTC'
     });
   };
 
@@ -171,11 +106,7 @@ export default function BlogPageContent({ locale }: BlogPageContentProps) {
         </motion.div>
 
         {/* Posts Grid */}
-        {loading ? (
-          <div className="flex items-center justify-center py-20">
-            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary"></div>
-          </div>
-        ) : filteredPosts.length === 0 ? (
+        {filteredPosts.length === 0 ? (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
