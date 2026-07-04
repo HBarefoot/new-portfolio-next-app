@@ -9,6 +9,7 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@calcom/embed-react": "^1.5.3",
     "@formspree/react": "^3.0.0",
     "@google/generative-ai": "^0.24.1",
     "@n8n/chat": "^0.47.0",
