@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Linkedin, Twitter, Facebook, Link2, Check, Share2 } from 'lucide-react';
 
 interface ShareButtonsProps {
@@ -20,6 +20,14 @@ export default function ShareButtons({
 }: ShareButtonsProps) {
   const [copied, setCopied] = useState(false);
   const [shareError, setShareError] = useState(false);
+  // Web Share API is a client-only capability. Detect it AFTER mount so the
+  // server render and the first client render agree (otherwise the extra
+  // native-share button shifts button order and breaks hydration).
+  const [canNativeShare, setCanNativeShare] = useState(false);
+
+  useEffect(() => {
+    setCanNativeShare(typeof navigator !== 'undefined' && !!navigator.share);
+  }, []);
 
   // Encode parameters for URL safety
   const encodedUrl = encodeURIComponent(url);
@@ -76,9 +84,6 @@ export default function ShareButtons({
       }
     }
   };
-
-  // Check if Web Share API is available
-  const canNativeShare = typeof navigator !== 'undefined' && !!navigator.share;
 
   const buttonBaseClass = `
     inline-flex items-center justify-center

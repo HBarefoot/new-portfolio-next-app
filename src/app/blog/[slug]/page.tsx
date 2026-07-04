@@ -1,11 +1,26 @@
 import type { Metadata } from 'next';
 import BlogPostContent from '@/components/blog/BlogPostContent';
-import { getBlogPost } from '@/lib/strapi-api';
+import { getBlogPost, getBlogPosts } from '@/lib/strapi-api';
 import { getStrapiImageUrl, getStrapiMediaUrl } from '@/types/strapi';
+import { transformStrapiPost } from '@/lib/blog-transform';
 import { JsonLd } from '@/components/JsonLd';
 import { blogPostingSchema } from '@/lib/schema';
 
 const SITE = 'https://www.barefootdigital.dev';
+
+// ISR: article is server-rendered into the initial HTML and refreshed hourly,
+// so Strapi edits and new posts appear within an hour without a redeploy.
+export const revalidate = 3600;
+
+// Pre-render known posts at build (SSG); unknown slugs render on-demand (ISR).
+export async function generateStaticParams() {
+  try {
+    const posts = await getBlogPosts({ locale: 'en' });
+    return posts.filter((p: { slug?: string }) => p?.slug).map((p: { slug: string }) => ({ slug: p.slug }));
+  } catch {
+    return [];
+  }
+}
 
 export async function generateMetadata({
   params,
@@ -71,41 +86,45 @@ export default async function BlogPostPage({
 }) {
   const { slug } = await params;
 
-  // BlogPosting JSON-LD wired from the same Strapi post the page renders
-  // (dates/author/image from data, not hardcoded). Failures degrade silently.
-  let articleSchema: object | null = null;
+  // One server-side fetch feeds both the article body and the JSON-LD.
+  let strapiPost: Awaited<ReturnType<typeof getBlogPost>>[number] | undefined;
   try {
     const posts = await getBlogPost(slug, 'en');
-    const post = posts?.[0];
-    if (post) {
-      const seo = post.seo ?? {};
-      const ogImageUrl = (seo.ogImage as { url?: string } | undefined)?.url;
-      const image =
-        getStrapiMediaUrl(ogImageUrl ?? '') ||
-        getStrapiImageUrl(post.coverImage) ||
-        `${SITE}/og-default.png`;
-      const description =
-        seo.metaDescription ??
-        post.excerpt ??
-        post.content?.replace(/<[^>]+>/g, '').slice(0, 155).trim();
-
-      articleSchema = blogPostingSchema({
-        title: post.title,
-        slug: post.slug,
-        publishedAt: post.publishedAt,
-        updatedAt: post.updatedAt,
-        description,
-        image,
-      });
-    }
+    strapiPost = posts?.[0];
   } catch (error) {
-    console.error('Failed to build blog post JSON-LD:', error);
+    console.error('Failed to fetch blog post:', error);
+  }
+
+  const post = strapiPost ? transformStrapiPost(strapiPost) : null;
+
+  // BlogPosting JSON-LD from the same post (dates/author/image from data).
+  let articleSchema: object | null = null;
+  if (strapiPost) {
+    const seo = strapiPost.seo ?? {};
+    const ogImageUrl = (seo.ogImage as { url?: string } | undefined)?.url;
+    const image =
+      getStrapiMediaUrl(ogImageUrl ?? '') ||
+      getStrapiImageUrl(strapiPost.coverImage) ||
+      `${SITE}/og-default.png`;
+    const description =
+      seo.metaDescription ??
+      strapiPost.excerpt ??
+      strapiPost.content?.replace(/<[^>]+>/g, '').slice(0, 155).trim();
+
+    articleSchema = blogPostingSchema({
+      title: strapiPost.title,
+      slug: strapiPost.slug,
+      publishedAt: strapiPost.publishedAt,
+      updatedAt: strapiPost.updatedAt,
+      description,
+      image,
+    });
   }
 
   return (
     <>
       {articleSchema && <JsonLd data={articleSchema} />}
-      <BlogPostContent slug={slug} locale="en" />
+      <BlogPostContent post={post} shareUrl={`${SITE}/blog/${slug}`} />
     </>
   );
 }
