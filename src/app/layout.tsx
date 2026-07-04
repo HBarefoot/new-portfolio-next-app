@@ -7,6 +7,8 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import Header from "@/components/Header";
 import { Footer } from "@/components/Footer"; // Updated import
 import ConsentBanner from "@/components/ConsentBanner";
+import { JsonLd } from "@/components/JsonLd";
+import { organizationSchema } from "@/lib/schema";
 import "./globals.css";
 
 const inter = Inter({
@@ -183,6 +185,10 @@ export default function RootLayout({
         suppressHydrationWarning
         className={`${inter.variable} ${jetbrainsMono.variable} font-sans antialiased bg-background text-foreground transition-colors duration-300`}
       >
+        {/* Site-wide identity graph (present on every page so page-level
+            schemas can reference it by @id). */}
+        <JsonLd data={organizationSchema()} />
+
         {/* Google Tag Manager (noscript) */}
         <noscript>
           <iframe

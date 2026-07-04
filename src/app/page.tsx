@@ -2,10 +2,14 @@ import { HeroSection } from '@/components/barefoot-home/hero-section';
 import { ServicesSection } from '@/components/barefoot-home/services-section';
 import { FeaturedWorkSection } from '@/components/barefoot-home/featured-work-section';
 import { LeadMagnetSection } from '@/components/barefoot-home/lead-magnet-section';
+import { JsonLd } from '@/components/JsonLd';
+import { servicesSchema } from '@/lib/schema';
 
 export default function Home() {
   return (
     <main className="min-h-screen bg-background text-foreground">
+      <JsonLd data={servicesSchema()} />
+
       {/* Hero Section - The new pivot */}
       <div id="hero">
         <HeroSection />

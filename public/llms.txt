@@ -1,0 +1,21 @@
+# Barefoot Digital
+
+> AI adoption and production AI systems for modern teams. We help local service businesses
+> (roofing, HVAC, home services) and B2B teams in South Florida answer every lead and missed
+> call in under 60 seconds, adopt AI effectively, and run production-grade automation.
+> Founded by Henry Barefoot. English & Spanish.
+
+## Services
+- [AI Readiness Audit](https://www.barefootdigital.dev/audit): fixed-scope audit of where AI/automation pays off
+- [Book a 15-minute call](https://www.barefootdigital.dev/strategy)
+- [Free website performance check](https://www.barefootdigital.dev/demos/website-audit)
+
+## Products
+- [Engram](https://www.barefootdigital.dev/engram): open-source persistent memory for AI agents (MIT)
+- [Paw](https://www.barefootdigital.dev/paw): self-hosted AI agent platform (source-available)
+
+## Content
+- [Blog](https://www.barefootdigital.dev/blog): field notes on AI automation for local businesses
+
+## Contact
+- Email: hb@barefootdigital.dev · Phone/SMS: +1 (954) 280-9309 · South Florida, USA
