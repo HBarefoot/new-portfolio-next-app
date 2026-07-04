@@ -307,11 +307,9 @@ html {
 }
 
 /* ── Homepage hero (Hero A design) ───────────────────────────────── */
+/* The hero carries the `dark` scope class in both themes, so it always
+   uses the dark-mode grid/glow values. */
 .heroA {
-  --grid: rgba(15, 23, 42, .05);
-  --glow: rgba(34, 197, 94, .16);
-}
-.dark .heroA {
   --grid: rgba(255, 255, 255, .05);
   --glow: rgba(34, 197, 94, .22);
 }
@@ -367,6 +365,22 @@ html {
   .heroA .ha-cta { flex-direction: column; align-items: stretch; }
   .heroA .ha-cta .ha-btn { width: 100%; }
 }
+/* Ambient video layer: scrim keeps H1/subhead at AA contrast over the
+   brightest video frames — dark, bottom-left weighted (H1 sits center-left). */
+.heroA .ha-scrim {
+  background:
+    radial-gradient(110% 100% at 15% 55%, rgba(5, 8, 6, .78) 0%, rgba(5, 8, 6, .42) 48%, rgba(5, 8, 6, 0) 75%),
+    linear-gradient(to top, rgba(5, 8, 6, .88) 0%, rgba(5, 8, 6, .3) 34%, rgba(5, 8, 6, .12) 60%, rgba(5, 8, 6, .28) 100%);
+}
+/* Fade-in + slow scale settle once the video is actually playing.
+   Transform/opacity only — compositor-friendly, no layout. */
+.heroA .ha-video-in { animation: haVideoIn 8s cubic-bezier(.22, .61, .36, 1) both; }
+@keyframes haVideoIn {
+  from { opacity: 0; transform: scale(1.045); }
+  22%  { opacity: 1; }
+  to   { opacity: 1; transform: scale(1); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .heroA .ha-rise, .heroA .ha-rise-2, .heroA .ha-rise-3, .heroA .ha-glow { animation: none; }
   .heroA .ha-grid-layer { animation: none; opacity: 1; }

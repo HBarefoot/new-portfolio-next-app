@@ -48,3 +48,6 @@ dist-css/
 .design-sync/pkg/dist/index.mjs
 .design-sync/pkg/ds.css
 .design-sync/pkg/dist/index.d.ts
+
+# AI asset generation workbench (raw candidates, not shipped)
+/assets-workbench/

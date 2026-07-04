@@ -46,6 +46,9 @@ const nextConfig: NextConfig = {
     ],
     // Optimize images for faster loading
     formats: ['image/avif', 'image/webp'],
+    // 60 is used by the hero ambient poster (smooth gradient content compresses
+    // cleanly); 75 stays available as the default for everything else.
+    qualities: [60, 75],
     minimumCacheTTL: 31536000, // 1 year cache for optimized images
     deviceSizes: [640, 750, 828, 1080, 1200, 1920],
     imageSizes: [16, 32, 48, 64, 96, 128, 256],

@@ -1,9 +1,14 @@
 import Link from "next/link"
 
+import { HeroVideo } from "./hero-video"
+
 export function HeroSection() {
   return (
-    <section className="heroA relative flex min-h-screen items-center overflow-hidden bg-background pt-24 text-foreground">
+    // `dark` scopes the site's dark-mode tokens to this section so the hero
+    // reads as the dark ambient treatment in both themes.
+    <section className="dark heroA relative flex min-h-screen items-center overflow-hidden bg-background pt-24 text-foreground">
       {/* Background layers */}
+      <HeroVideo />
       <div className="ha-grid-layer pointer-events-none absolute inset-0" />
       <div className="ha-glow pointer-events-none absolute inset-0" />
 
