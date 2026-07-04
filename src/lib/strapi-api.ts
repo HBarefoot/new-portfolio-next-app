@@ -190,6 +190,14 @@ export const getBlogPost = async (slug: string, locale: string = 'en') => {
   return fetchCollection<StrapiBlogPost>(`/blog-posts?locale=${locale}&filters[slug][$eq]=${slug}&populate[author][populate]=avatar&populate[category]=true&populate[coverImage]=true&populate[codeSnippets]=true&populate[seo][populate]=ogImage`);
 };
 
+// Lightweight variant for the sitemap: published posts' slug + timestamps only
+// (no author/category/cover/content populate). Same Strapi source as the blog pages.
+export const getBlogPostSlugs = async (locale: string = 'en') => {
+  return fetchCollection<{ slug: string; publishedAt: string; updatedAt: string }>(
+    `/blog-posts?locale=${locale}&fields[0]=slug&fields[1]=publishedAt&fields[2]=updatedAt&sort=publishedAt:desc`
+  );
+};
+
 export const getBlogCategories = async () => {
   return fetchCollection<StrapiBlogCategory>('/blog-categories?populate=*');
 };
