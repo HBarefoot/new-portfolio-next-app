@@ -58,12 +58,15 @@ function CalendlyScheduler({ url }: { url: string }) {
 }
 
 function CalcomScheduler({ url }: { url: string }) {
-  // Cal expects a calLink of the form "username/event-type", not a full URL.
+  // Cal expects a calLink of "username" or "username/event-type", not a full
+  // URL. Strip the origin and any leading/trailing slashes (a trailing slash,
+  // e.g. from a bare-username link like cal.com/barefoot-digital/, breaks the embed).
   const calLink = (() => {
+    const trim = (s: string) => s.replace(/^\/+|\/+$/g, '');
     try {
-      return new URL(url).pathname.replace(/^\/+/, '');
+      return trim(new URL(url).pathname);
     } catch {
-      return url.replace(/^https?:\/\/(www\.)?cal\.com\//i, '').replace(/^\/+/, '');
+      return trim(url.replace(/^https?:\/\/(www\.)?cal\.com/i, ''));
     }
   })();
 
