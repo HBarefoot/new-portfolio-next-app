@@ -82,6 +82,7 @@ const Header = () => {
     { label: 'Services', href: 'services', isSection: true },
     { label: 'Work', href: 'work', isSection: true },
     { label: 'Blueprint', href: 'contact', isSection: true },
+    { label: 'About', href: '/about', isSection: false },
     { label: 'Frutero', href: '/frutero', isSection: false },
     { label: 'Engram', href: '/engram', isSection: false },
     { label: 'Paw', href: '/paw', isSection: false },
