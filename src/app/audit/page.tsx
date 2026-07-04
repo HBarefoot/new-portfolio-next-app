@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import AuditCtaButton from "./AuditCtaButton";
 import AuditFaq from "./AuditFaq";
+import { auditFaqItems } from "./faq-data";
+import { JsonLd } from "@/components/JsonLd";
+import { faqPageSchema, auditServiceSchema } from "@/lib/schema";
 
 export const metadata: Metadata = {
     title: "AI Readiness Audit — Barefoot Digital",
@@ -76,6 +79,8 @@ const steps = [
 export default function AuditPage() {
     return (
         <div className="bg-background text-foreground">
+            <JsonLd data={[faqPageSchema(auditFaqItems), auditServiceSchema()]} />
+
             {/* Hero */}
             <section className="heroA relative flex min-h-[80vh] items-center overflow-hidden bg-background pt-24 text-foreground">
                 <div className="ha-grid-layer pointer-events-none absolute inset-0" />

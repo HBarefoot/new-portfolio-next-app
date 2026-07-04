@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import BlogPostContent from '@/components/blog/BlogPostContent';
 import { getBlogPost } from '@/lib/strapi-api';
 import { getStrapiImageUrl, getStrapiMediaUrl } from '@/types/strapi';
+import { JsonLd } from '@/components/JsonLd';
+import { blogPostingSchema } from '@/lib/schema';
 
 const SITE = 'https://www.barefootdigital.dev';
 
@@ -68,5 +70,42 @@ export default async function BlogPostPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  return <BlogPostContent slug={slug} locale="en" />;
+
+  // BlogPosting JSON-LD wired from the same Strapi post the page renders
+  // (dates/author/image from data, not hardcoded). Failures degrade silently.
+  let articleSchema: object | null = null;
+  try {
+    const posts = await getBlogPost(slug, 'en');
+    const post = posts?.[0];
+    if (post) {
+      const seo = post.seo ?? {};
+      const ogImageUrl = (seo.ogImage as { url?: string } | undefined)?.url;
+      const image =
+        getStrapiMediaUrl(ogImageUrl ?? '') ||
+        getStrapiImageUrl(post.coverImage) ||
+        `${SITE}/og-default.png`;
+      const description =
+        seo.metaDescription ??
+        post.excerpt ??
+        post.content?.replace(/<[^>]+>/g, '').slice(0, 155).trim();
+
+      articleSchema = blogPostingSchema({
+        title: post.title,
+        slug: post.slug,
+        publishedAt: post.publishedAt,
+        updatedAt: post.updatedAt,
+        description,
+        image,
+      });
+    }
+  } catch (error) {
+    console.error('Failed to build blog post JSON-LD:', error);
+  }
+
+  return (
+    <>
+      {articleSchema && <JsonLd data={articleSchema} />}
+      <BlogPostContent slug={slug} locale="en" />
+    </>
+  );
 }

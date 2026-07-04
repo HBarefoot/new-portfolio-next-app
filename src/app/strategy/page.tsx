@@ -2,6 +2,8 @@ import { getSiteSettings } from '@/lib/strapi-api';
 import SchedulerEmbed from '@/components/SchedulerEmbed';
 import { Metadata } from 'next';
 import { Clock, Phone, CheckCircle } from 'lucide-react';
+import { JsonLd } from '@/components/JsonLd';
+import { contactPageSchema } from '@/lib/schema';
 
 export const metadata: Metadata = {
   // `absolute` bypasses the root layout's "%s | Barefoot Digital" template
@@ -22,6 +24,7 @@ export default async function StrategyPage() {
   if (!schedulerUrl) {
     return (
       <div className="min-h-screen pt-24 px-6 flex flex-col items-center justify-center text-center">
+        <JsonLd data={contactPageSchema()} />
         <h1 className="text-4xl font-bold mb-4">Book your 15-minute call</h1>
         <p className="text-xl text-muted-foreground mb-8">
           Scheduling is coming online shortly.
@@ -38,6 +41,7 @@ export default async function StrategyPage() {
 
   return (
     <main className="min-h-screen bg-background text-foreground">
+      <JsonLd data={contactPageSchema()} />
       <div className="container mx-auto px-4 pt-20 pb-10 md:pt-28 md:pb-24">
         <div className="max-w-4xl mx-auto">
           {/* Header Section */}
