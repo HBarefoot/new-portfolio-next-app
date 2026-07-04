@@ -15,11 +15,13 @@ export const metadata: Metadata = {
     'engram',
     'SQLite',
   ],
+  alternates: { canonical: '/engram' },
   openGraph: {
     title: 'Engram — Persistent Memory for AI Agents',
     description: 'SQLite for agent state. Your AI finally remembers you.',
     images: ['/images/engram/engram-og.png'],
     type: 'website',
+    url: '/engram',
   },
   twitter: {
     card: 'summary_large_image',

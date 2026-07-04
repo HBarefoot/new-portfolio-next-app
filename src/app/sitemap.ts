@@ -68,7 +68,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: '/demos', priority: 0.7, changeFrequency: 'monthly' as const },
     { path: '/demos/website-audit', priority: 0.7, changeFrequency: 'monthly' as const },
     { path: '/blog', priority: 0.9, changeFrequency: 'daily' as const },
+    { path: '/strategy', priority: 0.9, changeFrequency: 'monthly' as const },
     { path: '/case-studies', priority: 0.9, changeFrequency: 'weekly' as const },
+    // Product pages
+    { path: '/engram', priority: 0.7, changeFrequency: 'monthly' as const },
+    { path: '/paw', priority: 0.7, changeFrequency: 'monthly' as const },
+    { path: '/frutero', priority: 0.7, changeFrequency: 'monthly' as const },
+    // Interactive demos
+    { path: '/demos/client-portal', priority: 0.6, changeFrequency: 'monthly' as const },
+    { path: '/demos/content-newsroom', priority: 0.6, changeFrequency: 'monthly' as const },
+    { path: '/demos/logic-mapper', priority: 0.6, changeFrequency: 'monthly' as const },
+    { path: '/demos/ocr-extraction', priority: 0.6, changeFrequency: 'monthly' as const },
+    { path: '/demos/readiness-assessment', priority: 0.6, changeFrequency: 'monthly' as const },
+    { path: '/demos/rohc-calculator', priority: 0.6, changeFrequency: 'monthly' as const },
+    { path: '/demos/roi-simulator', priority: 0.6, changeFrequency: 'monthly' as const },
+    { path: '/demos/visual-gallery', priority: 0.6, changeFrequency: 'monthly' as const },
+    { path: '/demos/yacht-pricing', priority: 0.6, changeFrequency: 'monthly' as const },
     { path: '/privacy', priority: 0.3, changeFrequency: 'yearly' as const },
     { path: '/terms', priority: 0.3, changeFrequency: 'yearly' as const },
   ];

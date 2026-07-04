@@ -1,9 +1,13 @@
 import { Metadata } from 'next';
+import { seoMeta } from '@/lib/page-metadata';
+
+const TERMS_DESCRIPTION =
+  'Terms of Service for Astral Events Miami LLC d/b/a Barefoot Digital governing use of the Website and our services.';
 
 export const metadata: Metadata = {
   title: 'Terms of Service',
-  description:
-    'Terms of Service for Astral Events Miami LLC d/b/a Barefoot Digital governing use of the Website and our services.',
+  description: TERMS_DESCRIPTION,
+  ...seoMeta({ path: '/terms', title: 'Terms of Service | Barefoot Digital', description: TERMS_DESCRIPTION }),
 };
 
 export default function TermsOfService() {

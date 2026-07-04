@@ -1,9 +1,13 @@
 import { Metadata } from 'next';
+import { seoMeta } from '@/lib/page-metadata';
+
+const PRIVACY_DESCRIPTION =
+  'How Astral Events Miami LLC d/b/a Barefoot Digital collects, uses, discloses, and safeguards personal information.';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy',
-  description:
-    'How Astral Events Miami LLC d/b/a Barefoot Digital collects, uses, discloses, and safeguards personal information.',
+  description: PRIVACY_DESCRIPTION,
+  ...seoMeta({ path: '/privacy', title: 'Privacy Policy | Barefoot Digital', description: PRIVACY_DESCRIPTION }),
 };
 
 export default function PrivacyPolicy() {

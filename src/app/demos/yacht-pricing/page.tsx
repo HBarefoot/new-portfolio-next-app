@@ -1,8 +1,10 @@
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import YachtPricingEngine from '@/components/demos/YachtPricingEngine';
+import { seoMeta } from '@/lib/page-metadata';
 
 export const metadata = {
+    ...seoMeta({ path: '/demos/yacht-pricing', title: "Maritime Inventory & Pricing Engine | Live Demo", description: "Interactive B2B pricing dashboard demonstrating complex business logic and port fees calculation." }),
     title: 'Maritime Inventory & Pricing Engine | Live Demo',
     description: 'Interactive B2B pricing dashboard demonstrating complex business logic and port fees calculation.',
 };

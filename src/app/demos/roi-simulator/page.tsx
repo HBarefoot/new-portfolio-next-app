@@ -1,8 +1,10 @@
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import ROISimulator from '@/components/demos/ROISimulator';
+import { seoMeta } from '@/lib/page-metadata';
 
 export const metadata = {
+    ...seoMeta({ path: '/demos/roi-simulator', title: "Executive ROI & Metrics Simulator | Live Demo", description: "Interactive financial modeling tool for B2B decision makers to calculate automation impact." }),
     title: 'Executive ROI & Metrics Simulator | Live Demo',
     description: 'Interactive financial modeling tool for B2B decision makers to calculate automation impact.',
 };

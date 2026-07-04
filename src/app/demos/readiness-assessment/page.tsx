@@ -1,8 +1,10 @@
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import ReadinessQuiz from '@/components/demos/ReadinessQuiz';
+import { seoMeta } from '@/lib/page-metadata';
 
 export const metadata = {
+    ...seoMeta({ path: '/demos/readiness-assessment', title: "Maritime AI Readiness Assessment | Live Demo", description: "10-question diagnostic to evaluate your technical infrastructure across Data, Process, and Strategy pillars." }),
     title: 'Maritime AI Readiness Assessment | Live Demo',
     description: '10-question diagnostic to evaluate your technical infrastructure across Data, Process, and Strategy pillars.',
 };

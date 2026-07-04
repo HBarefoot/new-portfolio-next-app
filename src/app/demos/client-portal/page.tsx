@@ -1,8 +1,10 @@
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import ClientPortal from '@/components/demos/ClientPortal';
+import { seoMeta } from '@/lib/page-metadata';
 
 export const metadata = {
+    ...seoMeta({ path: '/demos/client-portal', title: "Enterprise Client Portal | Live Demo", description: "Secure dashboard for maritime project management and owner communication." }),
     title: 'Enterprise Client Portal | Live Demo',
     description: 'Secure dashboard for maritime project management and owner communication.',
 };

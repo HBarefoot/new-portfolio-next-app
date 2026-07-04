@@ -1,8 +1,10 @@
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import LogicMapper from '@/components/demos/LogicMapper';
+import { seoMeta } from '@/lib/page-metadata';
 
 export const metadata = {
+    ...seoMeta({ path: '/demos/logic-mapper', title: "Automation Logic Mapper | Live Demo", description: "Interactive architecture planner. Visualize how n8n connects your CRM, Finance, and AI tools into a single brain." }),
     title: 'Automation Logic Mapper | Live Demo',
     description: 'Interactive architecture planner. Visualize how n8n connects your CRM, Finance, and AI tools into a single brain.',
 };

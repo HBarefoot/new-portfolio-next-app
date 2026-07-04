@@ -1,8 +1,10 @@
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import ContentNewsroom from '@/components/demos/ContentNewsroom';
+import { seoMeta } from '@/lib/page-metadata';
 
 export const metadata = {
+    ...seoMeta({ path: '/demos/content-newsroom', title: "AI Content Automation Newsroom | Live Demo", description: "Visualizer for n8n automated content pipelines transforming raw documentation into localized CMS posts." }),
     title: 'AI Content Automation Newsroom | Live Demo',
     description: 'Visualizer for n8n automated content pipelines transforming raw documentation into localized CMS posts.',
 };
