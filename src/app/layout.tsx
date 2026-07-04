@@ -68,7 +68,8 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://www.barefootdigital.dev",
+    // No `url` here — each page sets its own openGraph.url matching its
+    // canonical. A hardcoded root url made every page report og:url = homepage.
     title: "Barefoot Digital — AI Adoption & Production AI Systems",
     description:
       "Barefoot Digital helps organizations adopt AI that works — strategy, enablement, and production systems, backed by shipped tools (Engram, Paw) and real deployments.",
@@ -80,9 +81,8 @@ export const metadata: Metadata = {
     description:
       "We help organizations adopt AI that works — strategy, enablement, and production systems, backed by shipped tools and real deployments.",
   },
-  alternates: {
-    canonical: "/",
-  },
+  // No site-wide `alternates.canonical` — each page declares its own so it
+  // isn't reported as a duplicate of the homepage. (The homepage sets "/".)
   robots: {
     index: true,
     follow: true,

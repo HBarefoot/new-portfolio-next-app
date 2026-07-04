@@ -1,10 +1,17 @@
+import type { Metadata } from 'next';
 import BlogPageContent from '@/components/blog/BlogPageContent';
 import { getBlogPosts, getBlogCategories } from '@/lib/strapi-api';
 import { transformStrapiPost, transformStrapiCategory } from '@/lib/blog-transform';
+import { seoMeta } from '@/lib/page-metadata';
 
-export const metadata = {
-  title: 'Blog - Daily Dev Log | Henry Barefoot',
-  description: 'Building solutions for real business problems. Code, insights, and lessons learned from the trenches.',
+const BLOG_TITLE = 'Blog — AI Automation for Local Business | Barefoot Digital';
+const BLOG_DESCRIPTION =
+  'Field notes on AI automation and adoption for local service businesses and B2B teams — answering every lead and missed call, and running production-grade systems.';
+
+export const metadata: Metadata = {
+  title: { absolute: BLOG_TITLE },
+  description: BLOG_DESCRIPTION,
+  ...seoMeta({ path: '/blog', title: BLOG_TITLE, description: BLOG_DESCRIPTION }),
 };
 
 // ISR: the post list is server-rendered into the initial HTML and refreshed

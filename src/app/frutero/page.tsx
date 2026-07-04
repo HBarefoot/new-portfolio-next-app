@@ -16,6 +16,7 @@ export const metadata: Metadata = {
     'AI advisor',
     'open source',
   ],
+  alternates: { canonical: '/frutero' },
   openGraph: {
     title: 'Frutero — Mushroom Farm Controller',
     description: 'One dashboard for all your grow chambers. Local-first, no SaaS rent.',

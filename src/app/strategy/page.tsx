@@ -4,13 +4,21 @@ import { Metadata } from 'next';
 import { Clock, Phone, CheckCircle } from 'lucide-react';
 import { JsonLd } from '@/components/JsonLd';
 import { contactPageSchema } from '@/lib/schema';
+import { seoMeta } from '@/lib/page-metadata';
+
+const STRATEGY_DESCRIPTION =
+  "Book a 15-minute call. We'll look at how your business handles incoming calls and leads, and show you where jobs are slipping away — no pitch, no obligation.";
 
 export const metadata: Metadata = {
   // `absolute` bypasses the root layout's "%s | Barefoot Digital" template
   // so the title isn't doubled.
   title: { absolute: 'Book a 15-Minute Call | Barefoot Digital' },
-  description:
-    "Book a 15-minute call. We'll look at how your business handles incoming calls and leads, and show you where jobs are slipping away — no pitch, no obligation.",
+  description: STRATEGY_DESCRIPTION,
+  ...seoMeta({
+    path: '/strategy',
+    title: 'Book a 15-Minute Call | Barefoot Digital',
+    description: STRATEGY_DESCRIPTION,
+  }),
 };
 
 export default async function StrategyPage() {

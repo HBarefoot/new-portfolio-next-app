@@ -1,8 +1,10 @@
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import VisualGallery from '@/components/demos/VisualGallery';
+import { seoMeta } from '@/lib/page-metadata';
 
 export const metadata = {
+    ...seoMeta({ path: '/demos/visual-gallery', title: "High-Fidelity Visual Gallery | Live Demo", description: "Performance-optimized media gallery showcasing Next.js Image optimization and interactive comparison tools." }),
     title: 'High-Fidelity Visual Gallery | Live Demo',
     description: 'Performance-optimized media gallery showcasing Next.js Image optimization and interactive comparison tools.',
 };

@@ -1,8 +1,10 @@
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import RohcCalculator from '@/components/demos/RohcCalculator';
+import { seoMeta } from '@/lib/page-metadata';
 
 export const metadata = {
+    ...seoMeta({ path: '/demos/rohc-calculator', title: "ROHC Calculator | Live Demo", description: "Interactive Return on Human Capital calculator. Benchmark your revenue-per-employee against industry and AI-orchestrated standards." }),
     title: 'ROHC Calculator | Live Demo',
     description: 'Interactive Return on Human Capital calculator. Benchmark your revenue-per-employee against industry and AI-orchestrated standards.',
 };

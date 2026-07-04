@@ -1,5 +1,17 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowRight, Anchor, Cpu, TrendingUp, Image as ImageIcon, Shield, Calculator, ClipboardCheck, ScanLine, Workflow, Gauge } from 'lucide-react';
+import { seoMeta } from '@/lib/page-metadata';
+
+export const metadata: Metadata = {
+    title: { absolute: 'Live Demos | Barefoot Digital' },
+    description: 'Interactive proof-of-concept demos — AI automation, maritime business logic, and enterprise utilities.',
+    ...seoMeta({
+        path: '/demos',
+        title: 'Live Demos | Barefoot Digital',
+        description: 'Interactive proof-of-concept demos — AI automation, maritime business logic, and enterprise utilities.',
+    }),
+};
 
 const demos = [
     {

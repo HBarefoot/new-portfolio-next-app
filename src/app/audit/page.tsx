@@ -7,7 +7,8 @@ import { JsonLd } from "@/components/JsonLd";
 import { faqPageSchema, auditServiceSchema } from "@/lib/schema";
 
 export const metadata: Metadata = {
-    title: "AI Readiness Audit — Barefoot Digital",
+    // `absolute` avoids the root "%s | Barefoot Digital" template doubling the brand.
+    title: { absolute: "AI Readiness Audit — Barefoot Digital" },
     description:
         "A fixed-scope, fixed-price engagement that turns \"we should be doing something with AI\" into a prioritized, costed roadmap your team can execute — in two weeks.",
     keywords: [
@@ -25,6 +26,7 @@ export const metadata: Metadata = {
         description:
             "Know exactly where AI fits in your organization — in two weeks. A fixed-scope, fixed-price audit that ends in a prioritized, costed roadmap.",
         type: "website",
+        url: "/audit",
     },
     twitter: {
         card: "summary_large_image",

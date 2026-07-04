@@ -1,8 +1,10 @@
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import OcrDemo from '@/components/demos/OcrDemo';
+import { seoMeta } from '@/lib/page-metadata';
 
 export const metadata = {
+    ...seoMeta({ path: '/demos/ocr-extraction', title: "AI-Powered PDF Extraction | Live Demo", description: "Drag-and-drop maritime OCR demonstration. Instantly converts PDF invoices to structured JSON using Gemini 2.0 Flash." }),
     title: 'AI-Powered PDF Extraction | Live Demo',
     description: 'Drag-and-drop maritime OCR demonstration. Instantly converts PDF invoices to structured JSON using Gemini 2.0 Flash.',
 };
