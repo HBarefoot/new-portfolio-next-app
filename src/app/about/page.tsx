@@ -29,7 +29,7 @@ const roles = [
     {
         prefix: "At a ",
         lead: "major pharmaceutical and energy brand",
-        body: ", I came in as a junior developer and was promoted to senior, effectively doing the work of a three-person team on my own. I led the migration of their entire e-commerce operation from WooCommerce to Shopify — and the business grew several-fold on the new platform. I owned that store: built it, migrated it, kept it running.",
+        body: " (Vital Pharmaceutical), I came in as a junior developer and was promoted to senior, effectively doing the work of a three-person team on my own. I led the migration of their entire e-commerce operation from WooCommerce to Shopify — and the business grew several-fold on the new platform. I owned that store: built it, migrated it, kept it running.",
     },
     {
         prefix: "At ",
