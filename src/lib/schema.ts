@@ -139,6 +139,34 @@ export function contactPageSchema() {
   };
 }
 
+/**
+ * /about: a ProfilePage whose mainEntity is the Person (Henry Barefoot).
+ * worksFor references the site-wide Organization by @id. sameAs mirrors the
+ * profiles listed on the Organization node (LinkedIn + GitHub).
+ */
+export function aboutProfilePageSchema() {
+  const url = `${SITE_URL}/about`;
+  return {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    "@id": `${url}#profilepage`,
+    url,
+    name: "About Henry Barefoot",
+    mainEntity: {
+      "@type": "Person",
+      "@id": `${SITE_URL}/#henry-barefoot`,
+      name: "Henry Barefoot",
+      jobTitle: "Founder & Principal Engineer",
+      worksFor: { "@id": ORG_ID },
+      url,
+      sameAs: [
+        "https://www.linkedin.com/in/hbarefoot/",
+        "https://github.com/HBarefoot",
+      ],
+    },
+  };
+}
+
 /** /blog/[slug]: BlogPosting wired from Strapi fields (no hardcoded dates). */
 export function blogPostingSchema(post: {
   title: string;
