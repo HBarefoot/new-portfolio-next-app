@@ -7,10 +7,12 @@ import { motion } from "framer-motion";
 interface AuditFormProps {
     onAudit: (url: string) => void;
     isLoading: boolean;
+    /** Pre-fills the input (e.g. from a ?url= deep link) without lifting state. */
+    initialUrl?: string;
 }
 
-export default function AuditForm({ onAudit, isLoading }: AuditFormProps) {
-    const [url, setUrl] = useState("");
+export default function AuditForm({ onAudit, isLoading, initialUrl }: AuditFormProps) {
+    const [url, setUrl] = useState(initialUrl ?? "");
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { BarChart3, CloudLightning, Lock } from "lucide-react";
 
@@ -9,13 +10,41 @@ import ScoreGauge from "@/components/audit/ScoreGauge";
 import ImpactCard from "@/components/audit/ImpactCard";
 import LeadMagnetModal from "@/components/audit/LeadMagnetModal";
 
-export default function WebsiteAuditDemoPage() {
+declare global {
+    interface Window {
+        dataLayer: any[];
+    }
+}
+
+/**
+ * Validate a raw `?url=` deep-link value. Accepts only http(s) URLs, prepends
+ * https:// when the scheme is missing, caps length, and requires a dotted
+ * hostname. Returns a normalized URL string, or null for anything unusable
+ * (which falls back to the empty-form behavior — no error banner).
+ */
+function validateAuditUrl(raw: string | null): string | null {
+    if (!raw) return null;
+    const trimmed = raw.trim();
+    if (!trimmed || trimmed.length > 200) return null;
+
+    const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+    try {
+        const parsed = new URL(candidate);
+        if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
+        if (!parsed.hostname.includes(".")) return null;
+        return parsed.toString();
+    } catch {
+        return null;
+    }
+}
+
+function WebsiteAuditDemo({ autoRunUrl }: { autoRunUrl?: string }) {
     const [loading, setLoading] = useState(false);
     const [data, setData] = useState<any>(null);
     const [error, setError] = useState<string | null>(null);
     const [modalOpen, setModalOpen] = useState(false);
 
-    const handleAudit = async (url: string) => {
+    const handleAudit = useCallback(async (url: string) => {
         setLoading(true);
         setError(null);
         setData(null);
@@ -41,7 +70,31 @@ export default function WebsiteAuditDemoPage() {
         } finally {
             setLoading(false);
         }
-    };
+    }, []);
+
+    // Auto-run the audit once per page load when arriving via a ?url= deep link
+    // (cold-email prospects land straight into their own audit). Ref-guarded so
+    // it never re-fires on re-renders.
+    const autoRanRef = useRef(false);
+    useEffect(() => {
+        if (!autoRunUrl || autoRanRef.current) return;
+        autoRanRef.current = true;
+
+        // GTM dataLayer event — this repo has no PostHog; dataLayer is the
+        // site-wide custom-event pattern. GTM can forward downstream.
+        try {
+            if (typeof window !== "undefined" && window.dataLayer) {
+                window.dataLayer.push({
+                    event: "audit_deeplink_run",
+                    domain: new URL(autoRunUrl).hostname,
+                });
+            }
+        } catch (err) {
+            console.warn("dataLayer push skipped", err);
+        }
+
+        handleAudit(autoRunUrl);
+    }, [autoRunUrl, handleAudit]);
 
     return (
         <div className="bg-background text-foreground pb-16">
@@ -70,7 +123,7 @@ export default function WebsiteAuditDemoPage() {
                         animate={{ opacity: 1, scale: 1 }}
                         transition={{ delay: 0.2, duration: 0.5 }}
                     >
-                        <AuditForm onAudit={handleAudit} isLoading={loading} />
+                        <AuditForm onAudit={handleAudit} isLoading={loading} initialUrl={autoRunUrl} />
                     </motion.div>
 
                     {error && (
@@ -190,5 +243,23 @@ export default function WebsiteAuditDemoPage() {
                 auditData={data}
             />
         </div>
+    );
+}
+
+// Reads the ?url= deep link and hands a validated URL to the audit view.
+// Must live under a <Suspense> boundary because it uses useSearchParams().
+function WebsiteAuditWithParams() {
+    const searchParams = useSearchParams();
+    const autoRunUrl = validateAuditUrl(searchParams.get("url")) ?? undefined;
+    return <WebsiteAuditDemo autoRunUrl={autoRunUrl} />;
+}
+
+export default function WebsiteAuditDemoPage() {
+    // The fallback renders the same view without a deep link (empty form), so
+    // there's no layout shift while the client resolves search params.
+    return (
+        <Suspense fallback={<WebsiteAuditDemo />}>
+            <WebsiteAuditWithParams />
+        </Suspense>
     );
 }
