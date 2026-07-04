@@ -71,6 +71,12 @@ function setSecurityHeaders(response: NextResponse, request: NextRequest) {
       'https://vercel.live',
       'https://vercel.com',
       'https://snap.licdn.com',
+      // Cal.com scheduler embed (loads app.cal.com/embed/embed.js).
+      // Note: no frame-src directive is defined, so scheduler iframes
+      // (Calendly + Cal.com) remain unrestricted — do NOT add frame-src here
+      // or it would break the Calendly embed.
+      'https://app.cal.com',
+      'https://cal.com',
     ]),
     directive('img-src', ["'self'", 'data:', 'blob:', 'https:', 'http://localhost:1337']),
     directive('connect-src', [
@@ -92,6 +98,9 @@ function setSecurityHeaders(response: NextResponse, request: NextRequest) {
       'wss://ws-us3.pusher.com',
       'https://www.googletagmanager.com',
       'https://px.ads.linkedin.com',
+      // Cal.com scheduler embed API/data calls
+      'https://app.cal.com',
+      'https://cal.com',
     ]),
   ].join('; ');
 
