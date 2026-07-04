@@ -1,5 +1,5 @@
 import { MetadataRoute } from 'next';
-import { readBlogData } from '@/lib/blog';
+import { getBlogPostSlugs } from '@/lib/strapi-api';
 
 export const revalidate = 3600;
 
@@ -23,8 +23,10 @@ interface LandingPage {
 
 async function getBlogPosts(): Promise<BlogPost[]> {
   try {
-    const data = await readBlogData();
-    return data.posts || [];
+    // Read from Strapi — the same source the live /blog pages render from.
+    // (The legacy Vercel Blob blog is no longer the source of truth.)
+    const posts = await getBlogPostSlugs('en');
+    return posts.filter((p) => p?.slug);
   } catch {
     return [];
   }
