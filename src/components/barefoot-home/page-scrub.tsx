@@ -4,23 +4,30 @@ import { useEffect, useRef, useState } from "react"
 import Image from "next/image"
 
 const FRAME_COUNT = 156
-const FRAME_WIDTH = 1280
-const FRAME_HEIGHT = 720
+// Frames are Lanczos-upscaled offline from the 720p source to 1600×900 so the
+// runtime canvas upscale stays ≤ ~2× on retina desktops (720p needed ~2.5×,
+// which read as pixelation on the crisp wireframe footage).
+const FRAME_WIDTH = 1600
+const FRAME_HEIGHT = 900
+// Draw at 90% of cover-fit: "zooms out" the footage so less of the frame is
+// cropped and the upscale drops further; the exposed border is hidden by the
+// canvas edge-feather mask with the poster showing through behind it.
+const ZOOM = 0.9
 // Scrub becomes interactive once this many frame blobs are fetched.
 const READY_THRESHOLD = 30
 const FETCH_CONCURRENCY = 6
 // Bitmaps are decoded for frames within DECODE_AHEAD of the current frame and
-// released beyond DECODE_DROP, so decoded-frame memory stays bounded (~90 MB)
-// instead of holding all 156 decoded frames (~575 MB). Compressed blobs for
-// the whole sequence total ~5.5 MB and are kept.
-const DECODE_AHEAD = 12
-const DECODE_DROP = 20
+// released beyond DECODE_DROP, so decoded-frame memory stays bounded
+// (~130 MB typical at 1600×900) instead of holding all 156 decoded frames
+// (~900 MB). Compressed blobs for the whole sequence total ~7 MB and are kept.
+const DECODE_AHEAD = 10
+const DECODE_DROP = 16
 const DECODE_CONCURRENCY = 3
 
-// The `-2` path suffix is a cache-buster: frame content changed while URLs
-// stayed stable once before, and stale browser/CDN copies survived a deploy.
-// Bump the suffix whenever the sequence is regenerated.
-const frameUrl = (i: number) => `/media/hero-seq-2/frame-${String(i).padStart(3, "0")}.webp`
+// The path suffix is a cache-buster: frame content once changed while URLs
+// stayed stable, and stale browser/CDN copies survived a deploy. Bump the
+// suffix whenever the sequence is regenerated.
+const frameUrl = (i: number) => `/media/hero-seq-3/frame-${String(i).padStart(3, "0")}.webp`
 
 type Frame = ImageBitmap | HTMLImageElement
 
@@ -116,6 +123,9 @@ export function PageScrub() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
       canvas.width = Math.round(container.clientWidth * dpr)
       canvas.height = Math.round(container.clientHeight * dpr)
+      // Resizing the backing store resets context state — re-apply filtering.
+      ctx.imageSmoothingEnabled = true
+      ctx.imageSmoothingQuality = "high"
       scrollRange = Math.max(
         document.documentElement.scrollHeight - window.innerHeight,
         1
@@ -128,9 +138,12 @@ export function PageScrub() {
       if (!frame) return
       const cw = canvas.width
       const ch = canvas.height
-      const scale = Math.max(cw / FRAME_WIDTH, ch / FRAME_HEIGHT)
+      const scale = Math.max(cw / FRAME_WIDTH, ch / FRAME_HEIGHT) * ZOOM
       const dw = FRAME_WIDTH * scale
       const dh = FRAME_HEIGHT * scale
+      // Underscan can expose canvas around the frame — clear so previous
+      // (larger) draws never linger at the edges.
+      ctx.clearRect(0, 0, cw, ch)
       ctx.drawImage(frame, (cw - dw) / 2, (ch - dh) / 2, dw, dh)
       lastDrawn = idx
       if (!announcedReady && blobCount >= READY_THRESHOLD) {
@@ -251,7 +264,7 @@ export function PageScrub() {
       className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
     >
       <Image
-        src="/media/hero-poster-2.jpg"
+        src="/media/hero-poster-3.jpg"
         alt=""
         fill
         priority
@@ -262,6 +275,14 @@ export function PageScrub() {
       <canvas
         ref={canvasRef}
         aria-hidden="true"
+        // Feather the canvas edges so the 90%-of-cover underscan blends into
+        // the poster/scrim behind it instead of ending in a hard frame edge.
+        style={{
+          maskImage:
+            "radial-gradient(130% 130% at 50% 50%, #000 78%, transparent 99%)",
+          WebkitMaskImage:
+            "radial-gradient(130% 130% at 50% 50%, #000 78%, transparent 99%)",
+        }}
         className={`absolute inset-0 h-full w-full transition-opacity duration-700 ${
           ready ? "opacity-100" : "opacity-0"
         }`}
