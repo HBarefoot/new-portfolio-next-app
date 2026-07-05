@@ -2,7 +2,8 @@
 
 import { motion } from 'framer-motion';
 import { Mail, Phone, MapPin, Send, Github, Linkedin, Globe, CheckCircle, AlertCircle, MessageSquare } from 'lucide-react';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
+import TurnstileWidget from './TurnstileWidget';
 
 const Contact = () => {
   const [formData, setFormData] = useState({
@@ -15,7 +16,13 @@ const Contact = () => {
 
   // Set once on mount; server rejects submissions faster than a human could type
   const [startedAt] = useState(() => Date.now());
-  
+
+  // Cloudflare Turnstile token (empty until the widget issues one, or in dev
+  // where no site key is configured — the server skips verification there too).
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const handleTurnstileVerify = useCallback((token: string) => setTurnstileToken(token), []);
+  const handleTurnstileError = useCallback(() => setTurnstileToken(''), []);
+
   const [submitState, setSubmitState] = useState<{
     submitting: boolean;
     succeeded: boolean;
@@ -54,6 +61,7 @@ const Contact = () => {
           subject: formData.subject,
           message: formData.message,
           website: formData.website,
+          turnstileToken,
           startedAt
         }),
       });
@@ -61,19 +69,25 @@ const Contact = () => {
       if (response.ok) {
         setSubmitState({ submitting: false, succeeded: true, error: null });
         setFormData({ name: '', email: '', subject: '', message: '', website: '' });
-        
+
         // Reset success message after 5 seconds
         setTimeout(() => {
           setSubmitState(prev => ({ ...prev, succeeded: false }));
         }, 5000);
       } else {
-        throw new Error('Failed to submit form');
+        // Surface the server's message — e.g. the company-email policy (400).
+        const data = await response.json().catch(() => null);
+        setSubmitState({
+          submitting: false,
+          succeeded: false,
+          error: data?.error || 'Something went wrong. Please try again or text us at +1 (954) 280-9309.',
+        });
       }
     } catch {
-      setSubmitState({ 
-        submitting: false, 
-        succeeded: false, 
-        error: 'Something went wrong. Please try again or email me directly.' 
+      setSubmitState({
+        submitting: false,
+        succeeded: false,
+        error: 'Something went wrong. Please try again or text us at +1 (954) 280-9309.',
       });
     }
   };
@@ -352,6 +366,13 @@ const Contact = () => {
                   placeholder="Tell me about your project..."
                 />
               </div>
+
+              {/* Cloudflare Turnstile — renders nothing if no site key is configured */}
+              <TurnstileWidget
+                onVerify={handleTurnstileVerify}
+                onError={handleTurnstileError}
+                className="mt-2"
+              />
 
               <motion.button
                 type="submit"

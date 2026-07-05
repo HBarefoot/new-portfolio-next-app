@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { guardLead, getClientIp } from '@/lib/lead-guard';
 
 const STRAPI_API_URL = process.env.NEXT_PUBLIC_STRAPI_API_URL || 'https://cms.henrybarefoot.com/api';
 const STRAPI_API_KEY = process.env.STRAPI_API_KEY;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const MIN_FILL_MS = 3000; // humans take longer than 3s to fill a form
 
 /** Fake success: bots believe they succeeded and don't retry/adapt. Nothing is saved. */
 function fakeSuccess() {
@@ -12,27 +12,6 @@ function fakeSuccess() {
     { success: true, message: 'Form submitted successfully' },
     { status: 200 }
   );
-}
-
-function isSpam(body: Record<string, unknown>): string | null {
-  // 1. Honeypot: hidden "website" field must stay empty (humans never see it)
-  if (typeof body.website === 'string' && body.website.trim() !== '') {
-    return 'honeypot';
-  }
-
-  // 2. Time trap: form injects startedAt on mount; direct API posts lack it,
-  //    and sub-3-second submissions are not human
-  const startedAt = Number(body.startedAt);
-  if (!Number.isFinite(startedAt) || Date.now() - startedAt < MIN_FILL_MS) {
-    return 'time-trap';
-  }
-
-  // 3. Content heuristics
-  const message = String(body.message ?? '');
-  const linkCount = (message.match(/https?:\/\//gi) || []).length;
-  if (linkCount >= 3) return 'link-stuffing';
-
-  return null;
 }
 
 function validate(body: Record<string, unknown>): string | null {
@@ -49,13 +28,20 @@ function validate(body: Record<string, unknown>): string | null {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
+    const ipAddress = getClientIp(request);
 
-    // Silently drop bot traffic
-    const spamReason = isSpam(body);
-    if (spamReason) {
-      console.warn(`Contact spam dropped (${spamReason})`, {
-        ip: request.headers.get('x-forwarded-for') || 'unknown',
-      });
+    // Shared anti-spam guard: honeypot, Turnstile, company-email policy,
+    // rate limit, content heuristics, time-trap.
+    const guard = await guardLead(body, {
+      route: 'contact',
+      ip: ipAddress,
+      requireTurnstile: true,
+    });
+    if (!guard.ok) {
+      // Domain policy → real 400 the visitor sees; everything else → fake success.
+      if (guard.kind === 'reject') {
+        return NextResponse.json({ success: false, error: guard.error }, { status: guard.status });
+      }
       return fakeSuccess();
     }
 
@@ -68,10 +54,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Get request metadata
-    const ipAddress = request.headers.get('x-forwarded-for') ||
-                      request.headers.get('x-real-ip') ||
-                      'unknown';
     const userAgent = request.headers.get('user-agent') || 'unknown';
     const referrer = request.headers.get('referer') || request.headers.get('referrer') || '';
 

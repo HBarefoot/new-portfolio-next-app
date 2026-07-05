@@ -77,6 +77,9 @@ function setSecurityHeaders(response: NextResponse, request: NextRequest) {
       // or it would break the Calendly embed.
       'https://app.cal.com',
       'https://cal.com',
+      // Cloudflare Turnstile widget (loads challenges.cloudflare.com/turnstile/v0/api.js).
+      // Its iframe also relies on frame-src staying undefined (see note above).
+      'https://challenges.cloudflare.com',
     ]),
     directive('img-src', ["'self'", 'data:', 'blob:', 'https:', 'http://localhost:1337']),
     directive('connect-src', [
@@ -101,6 +104,8 @@ function setSecurityHeaders(response: NextResponse, request: NextRequest) {
       // Cal.com scheduler embed API/data calls
       'https://app.cal.com',
       'https://cal.com',
+      // Cloudflare Turnstile challenge/verification calls from the widget
+      'https://challenges.cloudflare.com',
     ]),
   ].join('; ');
 

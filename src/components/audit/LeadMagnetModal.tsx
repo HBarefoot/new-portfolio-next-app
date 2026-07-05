@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Lock, Send } from "lucide-react";
+import { X, Lock, Send, AlertCircle } from "lucide-react";
+import TurnstileWidget from "@/components/TurnstileWidget";
 
 declare global {
     interface Window {
@@ -22,12 +23,17 @@ export default function LeadMagnetModal({ isOpen, onClose, auditUrl, auditData }
     const [email, setEmail] = useState("");
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isSuccess, setIsSuccess] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+    const [turnstileToken, setTurnstileToken] = useState("");
+    const handleTurnstileVerify = useCallback((token: string) => setTurnstileToken(token), []);
+    const handleTurnstileError = useCallback(() => setTurnstileToken(""), []);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setIsSubmitting(true);
         // Clear previous state just in case
         setIsSuccess(false);
+        setError(null);
 
         try {
             const response = await fetch("/api/audit-lead", {
@@ -38,7 +44,8 @@ export default function LeadMagnetModal({ isOpen, onClose, auditUrl, auditData }
                     email,
                     websiteUrl: auditUrl,
                     overallScore: auditData?.scores?.performance || 0,
-                    auditData: auditData
+                    auditData: auditData,
+                    turnstileToken
                 }),
             });
 
@@ -72,10 +79,14 @@ export default function LeadMagnetModal({ isOpen, onClose, auditUrl, auditData }
                 setEmail("");
             }, 3000); // 3 seconds to read the success message
 
-        } catch (error) {
-            console.error("Error submitting lead:", error);
+        } catch (err) {
+            console.error("Error submitting lead:", err);
             setIsSubmitting(false);
-            alert("Something went wrong with the submission. Please try again.");
+            setError(
+                err instanceof Error && err.message
+                    ? err.message
+                    : "Something went wrong. Please try again or text us at +1 (954) 280-9309."
+            );
         }
     };
 
@@ -150,6 +161,19 @@ export default function LeadMagnetModal({ isOpen, onClose, auditUrl, auditData }
                                                 placeholder="john@example.com"
                                             />
                                         </div>
+
+                                        {/* Cloudflare Turnstile — renders nothing if no site key is configured */}
+                                        <TurnstileWidget
+                                            onVerify={handleTurnstileVerify}
+                                            onError={handleTurnstileError}
+                                        />
+
+                                        {error && (
+                                            <div className="flex items-start gap-2 rounded-lg border border-red-800/40 bg-red-900/10 p-3 text-sm text-red-500 dark:text-red-400">
+                                                <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0" />
+                                                <span>{error}</span>
+                                            </div>
+                                        )}
 
                                         <button
                                             type="submit"
