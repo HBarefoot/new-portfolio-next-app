@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { guardLead, getClientIp } from '@/lib/lead-guard';
 
 interface RohcSubmission {
     email: string;
@@ -12,6 +13,7 @@ interface RohcSubmission {
 export async function POST(request: NextRequest) {
     try {
         const body: RohcSubmission = await request.json();
+        const ipAddress = getClientIp(request);
 
         // Validate required fields
         if (!body.email || !body.revenue || !body.headcount) {
@@ -21,10 +23,21 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        // Get request metadata
-        const ipAddress = request.headers.get('x-forwarded-for') ||
-            request.headers.get('x-real-ip') ||
-            'unknown';
+        // Shared anti-spam guard. No UI widget → Turnstile not required.
+        const guard = await guardLead(body as unknown as Record<string, unknown>, {
+            route: 'rohc-submit',
+            ip: ipAddress,
+        });
+        if (!guard.ok) {
+            if (guard.kind === 'reject') {
+                return NextResponse.json({ success: false, error: guard.error }, { status: guard.status });
+            }
+            return NextResponse.json(
+                { success: true, message: 'Submission received. Your report will be sent shortly.' },
+                { status: 200 }
+            );
+        }
+
         const userAgent = request.headers.get('user-agent') || 'unknown';
         const referrer = request.headers.get('referer') || request.headers.get('referrer') || '';
 

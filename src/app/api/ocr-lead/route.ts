@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { guardLead, getClientIp } from '@/lib/lead-guard';
 
 interface OcrLeadSubmission {
     email: string;
@@ -10,6 +11,7 @@ interface OcrLeadSubmission {
 export async function POST(request: NextRequest) {
     try {
         const body: OcrLeadSubmission = await request.json();
+        const ipAddress = getClientIp(request);
 
         if (!body.email) {
             return NextResponse.json(
@@ -18,10 +20,19 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        // Get request metadata
-        const ipAddress = request.headers.get('x-forwarded-for') ||
-            request.headers.get('x-real-ip') ||
-            'unknown';
+        // Shared anti-spam guard. No UI widget on this endpoint → Turnstile not
+        // required (company-email policy + rate limit + honeypot still apply).
+        const guard = await guardLead(body as unknown as Record<string, unknown>, {
+            route: 'ocr-lead',
+            ip: ipAddress,
+        });
+        if (!guard.ok) {
+            if (guard.kind === 'reject') {
+                return NextResponse.json({ success: false, error: guard.error }, { status: guard.status });
+            }
+            return NextResponse.json({ success: true, message: 'Lead captured successfully' }, { status: 200 });
+        }
+
         const userAgent = request.headers.get('user-agent') || 'unknown';
 
         console.log('[OCR Lead Submission]', {
