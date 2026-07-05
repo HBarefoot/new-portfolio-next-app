@@ -1,14 +1,11 @@
 import Link from "next/link"
 
-import { HeroScrub } from "./hero-scrub"
-
 export function HeroSection() {
   return (
-    // `dark` scopes the site's dark-mode tokens to this section so the hero
-    // reads as the dark ambient treatment in both themes.
-    <section className="dark heroA relative flex min-h-screen items-center overflow-hidden bg-background pt-24 text-foreground">
+    // Transparent over the page-level scrub backdrop (see PageScrub in
+    // app/page.tsx); the homepage <main> provides the `dark` scope.
+    <section className="heroA relative flex min-h-screen items-center overflow-hidden pt-24 text-foreground">
       {/* Background layers */}
-      <HeroScrub />
       <div className="ha-grid-layer pointer-events-none absolute inset-0" />
       <div className="ha-glow pointer-events-none absolute inset-0" />
 

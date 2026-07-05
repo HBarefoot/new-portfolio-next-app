@@ -1,4 +1,5 @@
 import { HeroSection } from '@/components/barefoot-home/hero-section';
+import { PageScrub } from '@/components/barefoot-home/page-scrub';
 import { ServicesSection } from '@/components/barefoot-home/services-section';
 import { FeaturedWorkSection } from '@/components/barefoot-home/featured-work-section';
 import { LeadMagnetSection } from '@/components/barefoot-home/lead-magnet-section';
@@ -16,8 +17,12 @@ export const metadata: Metadata = seoMeta({
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-background text-foreground">
+    // `dark` scopes the dark-mode tokens to the whole homepage: the scrub
+    // backdrop is a fixed canvas behind every section, so sections stay
+    // transparent and the page reads as one continuous dark scene.
+    <main className="dark relative min-h-screen text-foreground">
       <JsonLd data={servicesSchema()} />
+      <PageScrub />
 
       {/* Hero Section - The new pivot */}
       <div id="hero">

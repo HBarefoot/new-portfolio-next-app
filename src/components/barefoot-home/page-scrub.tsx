@@ -6,26 +6,32 @@ import Image from "next/image"
 const FRAME_COUNT = 156
 const FRAME_WIDTH = 1280
 const FRAME_HEIGHT = 720
-// Scrub becomes interactive once this many frames are decoded; the rest keep
-// streaming in and the draw loop picks them up as the frontier advances.
+// Scrub becomes interactive once this many frame blobs are fetched.
 const READY_THRESHOLD = 30
 const FETCH_CONCURRENCY = 6
+// Bitmaps are decoded for frames within DECODE_AHEAD of the current frame and
+// released beyond DECODE_DROP, so decoded-frame memory stays bounded (~90 MB)
+// instead of holding all 156 decoded frames (~575 MB). Compressed blobs for
+// the whole sequence total ~5.5 MB and are kept.
+const DECODE_AHEAD = 12
+const DECODE_DROP = 20
+const DECODE_CONCURRENCY = 3
 
 const frameUrl = (i: number) => `/media/hero-seq/frame-${String(i).padStart(3, "0")}.webp`
 
 type Frame = ImageBitmap | HTMLImageElement
 
 /**
- * Scroll-scrubbed canvas background for the homepage hero.
+ * Page-wide scroll-scrubbed canvas backdrop for the homepage.
  *
- * The poster <Image> (priority, = frame 000 of the sequence) paints with the
- * initial HTML on every device and is the only hero media on mobile,
- * reduced-motion, and Save-Data. On desktop (lg+) the WebP frame sequence
- * loads after window load + idle; scroll progress across the hero maps to
- * frame index, drawn cover-fit inside requestAnimationFrame. The canvas is
- * decorative (aria-hidden) and never affects layout.
+ * A fixed, full-viewport canvas sits behind every section (negative z-index,
+ * aria-hidden); scroll progress across the whole document maps to frame
+ * index, so the brand network keeps assembling as the visitor moves through
+ * the page. The poster <Image> (= frame 000) paints with the initial HTML and
+ * is the only backdrop on mobile, reduced-motion, and Save-Data. Frames load
+ * after window load + idle; drawing happens only inside requestAnimationFrame.
  */
-export function HeroScrub() {
+export function PageScrub() {
   const containerRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [ready, setReady] = useState(false)
@@ -44,17 +50,62 @@ export function HeroScrub() {
     if (!ctx) return
 
     const abort = new AbortController()
+    const blobs: (Blob | null)[] = new Array(FRAME_COUNT).fill(null)
     const frames: (Frame | null)[] = new Array(FRAME_COUNT).fill(null)
-    let frontier = 0 // frames [0, frontier) are all decoded
-    let progress = 0 // latest scroll progress, written by the scroll listener
-    let scrollRange = 1 // px of scroll mapped to the full sequence
+    const decoding = new Set<number>()
+    let blobCount = 0
+    let progress = 0
+    let scrollRange = 1
     let lastDrawn = -1
-    let intersecting = false
     let rafId: number | null = null
     let idleId: number | undefined
     let timeoutId: number | undefined
     let started = false
     let disposed = false
+    let announcedReady = false
+
+    // ── decode window management ─────────────────────────────────────
+    const releaseFrame = (i: number) => {
+      const frame = frames[i]
+      if (!frame) return
+      if ("close" in frame) frame.close()
+      else URL.revokeObjectURL(frame.src)
+      frames[i] = null
+    }
+
+    const decodeFrame = async (i: number) => {
+      const blob = blobs[i]
+      if (!blob || frames[i] || decoding.has(i)) return
+      decoding.add(i)
+      try {
+        if (typeof createImageBitmap === "function") {
+          const bitmap = await createImageBitmap(blob)
+          if (disposed) bitmap.close()
+          else frames[i] = bitmap
+        } else {
+          const img = document.createElement("img")
+          img.src = URL.createObjectURL(blob)
+          await img.decode()
+          if (disposed) URL.revokeObjectURL(img.src)
+          else frames[i] = img
+        }
+      } catch {
+        // Skipped frame; the draw loop falls back to the nearest neighbour.
+      } finally {
+        decoding.delete(i)
+      }
+    }
+
+    const manageWindow = (target: number) => {
+      for (let d = 0; d <= DECODE_AHEAD && decoding.size < DECODE_CONCURRENCY; d++) {
+        for (const i of [target + d, target - d]) {
+          if (i >= 0 && i < FRAME_COUNT && blobs[i] && !frames[i]) void decodeFrame(i)
+        }
+      }
+      for (let i = 0; i < FRAME_COUNT; i++) {
+        if (i !== 0 && frames[i] && Math.abs(i - target) > DECODE_DROP) releaseFrame(i)
+      }
+    }
 
     // ── drawing ──────────────────────────────────────────────────────
     const resize = () => {
@@ -62,8 +113,11 @@ export function HeroScrub() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2)
       canvas.width = Math.round(container.clientWidth * dpr)
       canvas.height = Math.round(container.clientHeight * dpr)
-      scrollRange = Math.max(container.clientHeight * 0.85, 1)
-      lastDrawn = -1 // force redraw at the new size
+      scrollRange = Math.max(
+        document.documentElement.scrollHeight - window.innerHeight,
+        1
+      )
+      lastDrawn = -1
     }
 
     const drawFrame = (idx: number) => {
@@ -76,22 +130,27 @@ export function HeroScrub() {
       const dh = FRAME_HEIGHT * scale
       ctx.drawImage(frame, (cw - dw) / 2, (ch - dh) / 2, dw, dh)
       lastDrawn = idx
+      if (!announcedReady && blobCount >= READY_THRESHOLD) {
+        announcedReady = true
+        setReady(true)
+      }
+    }
+
+    const nearestDecoded = (target: number): number => {
+      for (let d = 0; d < FRAME_COUNT; d++) {
+        if (target - d >= 0 && frames[target - d]) return target - d
+        if (target + d < FRAME_COUNT && frames[target + d]) return target + d
+      }
+      return -1
     }
 
     const loop = () => {
       rafId = null
       const target = Math.round(progress * (FRAME_COUNT - 1))
-      // Never wait on an undecoded frame: draw the nearest one behind the
-      // contiguous decode frontier and catch up as it advances.
-      const idx = Math.min(target, frontier - 1)
+      manageWindow(target)
+      const idx = nearestDecoded(target)
       if (idx >= 0 && idx !== lastDrawn) drawFrame(idx)
-      if (intersecting) rafId = requestAnimationFrame(loop)
-    }
-
-    const startLoop = () => {
-      if (rafId === null && intersecting && frontier > 0) {
-        rafId = requestAnimationFrame(loop)
-      }
+      if (!document.hidden) rafId = requestAnimationFrame(loop)
     }
 
     // ── scroll / visibility ──────────────────────────────────────────
@@ -100,42 +159,39 @@ export function HeroScrub() {
       progress = Math.min(Math.max(window.scrollY / scrollRange, 0), 1)
     }
 
-    const observer = new IntersectionObserver(([entry]) => {
-      intersecting = entry.isIntersecting
-      if (intersecting) startLoop()
-      else if (rafId !== null) {
-        cancelAnimationFrame(rafId)
-        rafId = null
-      }
-    })
-
-    // ── frame streaming ──────────────────────────────────────────────
-    const decode = async (i: number): Promise<void> => {
-      const res = await fetch(frameUrl(i), { signal: abort.signal })
-      const blob = await res.blob()
-      if (typeof createImageBitmap === "function") {
-        frames[i] = await createImageBitmap(blob)
-      } else {
-        const img = document.createElement("img")
-        img.src = URL.createObjectURL(blob)
-        await img.decode()
-        frames[i] = img
+    const onVisibility = () => {
+      if (document.hidden) {
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId)
+          rafId = null
+        }
+      } else if (started && rafId === null) {
+        rafId = requestAnimationFrame(loop)
       }
     }
 
+    const resizeObserver = new ResizeObserver(() => {
+      // Document height changes (lazy content) shift the scroll range.
+      scrollRange = Math.max(
+        document.documentElement.scrollHeight - window.innerHeight,
+        1
+      )
+      onScroll()
+    })
+
+    // ── frame streaming ──────────────────────────────────────────────
     const stream = async () => {
       let next = 0
       const worker = async () => {
         while (next < FRAME_COUNT && !disposed) {
           const i = next++
           try {
-            await decode(i)
+            const res = await fetch(frameUrl(i), { signal: abort.signal })
+            blobs[i] = await res.blob()
+            blobCount++
           } catch {
             if (disposed) return
-            // A failed frame is skipped; the draw loop clamps to the frontier.
           }
-          while (frontier < FRAME_COUNT && frames[frontier]) frontier++
-          if (frontier >= READY_THRESHOLD && !disposed) setReady(true)
         }
       }
       await Promise.all(Array.from({ length: FETCH_CONCURRENCY }, worker))
@@ -148,8 +204,10 @@ export function HeroScrub() {
       onScroll()
       window.addEventListener("scroll", onScroll, { passive: true })
       window.addEventListener("resize", resize)
-      observer.observe(container)
+      document.addEventListener("visibilitychange", onVisibility)
+      resizeObserver.observe(document.body)
       void stream()
+      rafId = requestAnimationFrame(loop)
     }
 
     // ── defer everything until after load + idle ─────────────────────
@@ -176,11 +234,10 @@ export function HeroScrub() {
       if (timeoutId !== undefined) window.clearTimeout(timeoutId)
       window.removeEventListener("scroll", onScroll)
       window.removeEventListener("resize", resize)
-      observer.disconnect()
+      document.removeEventListener("visibilitychange", onVisibility)
+      resizeObserver.disconnect()
       if (rafId !== null) cancelAnimationFrame(rafId)
-      for (const frame of frames) {
-        if (frame && "close" in frame) frame.close()
-      }
+      for (let i = 0; i < FRAME_COUNT; i++) releaseFrame(i)
     }
   }, [])
 
@@ -188,7 +245,7 @@ export function HeroScrub() {
     <div
       ref={containerRef}
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 overflow-hidden"
+      className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
     >
       <Image
         src="/media/hero-poster.jpg"
@@ -206,7 +263,7 @@ export function HeroScrub() {
           ready ? "opacity-100" : "opacity-0"
         }`}
       />
-      <div className="ha-scrim absolute inset-0" />
+      <div className="pg-scrim absolute inset-0" />
     </div>
   )
 }
