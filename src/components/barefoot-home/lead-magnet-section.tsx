@@ -118,9 +118,7 @@ export function LeadMagnetSection() {
       .join(" ")
 
   return (
-    // Local veil: this section sits over the brightest (fully assembled)
-    // frames of the page scrub, and its copy is centered on the mesh.
-    <section id="contact" className="bg-background/40 py-24 md:py-32">
+    <section id="contact" className="bg-background/95 py-24 md:py-32 lg:bg-background/80 lg:backdrop-blur-lg">
       <div className="mx-auto max-w-6xl px-6">
         <motion.div
           initial={{ opacity: 0, y: 20 }}

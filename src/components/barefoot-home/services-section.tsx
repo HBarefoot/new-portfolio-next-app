@@ -56,7 +56,7 @@ const itemVariants = {
 
 export function ServicesSection() {
   return (
-    <section id="services" className="py-24 md:py-32">
+    <section id="services" className="bg-background/95 py-24 md:py-32 lg:bg-background/80 lg:backdrop-blur-lg">
       <div className="mx-auto max-w-6xl px-6">
         <motion.div
           initial={{ opacity: 0, y: 20 }}

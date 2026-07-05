@@ -17,7 +17,10 @@ const DECODE_AHEAD = 12
 const DECODE_DROP = 20
 const DECODE_CONCURRENCY = 3
 
-const frameUrl = (i: number) => `/media/hero-seq/frame-${String(i).padStart(3, "0")}.webp`
+// The `-2` path suffix is a cache-buster: frame content changed while URLs
+// stayed stable once before, and stale browser/CDN copies survived a deploy.
+// Bump the suffix whenever the sequence is regenerated.
+const frameUrl = (i: number) => `/media/hero-seq-2/frame-${String(i).padStart(3, "0")}.webp`
 
 type Frame = ImageBitmap | HTMLImageElement
 
@@ -248,7 +251,7 @@ export function PageScrub() {
       className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
     >
       <Image
-        src="/media/hero-poster.jpg"
+        src="/media/hero-poster-2.jpg"
         alt=""
         fill
         priority

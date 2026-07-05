@@ -17,10 +17,10 @@ export const metadata: Metadata = seoMeta({
 
 export default function Home() {
   return (
-    // `dark` scopes the dark-mode tokens to the whole homepage: the scrub
-    // backdrop is a fixed canvas behind every section, so sections stay
-    // transparent and the page reads as one continuous dark scene.
-    <main className="dark relative min-h-screen text-foreground">
+    // The scrub backdrop is a fixed canvas behind the whole page; the hero
+    // sits directly on it (pinned dark), while the content sections float
+    // over it as theme-aware frosted panels (translucent bg + backdrop-blur).
+    <main className="relative min-h-screen text-foreground">
       <JsonLd data={servicesSchema()} />
       <PageScrub />
 

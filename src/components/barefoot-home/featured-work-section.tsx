@@ -65,7 +65,7 @@ const projects = [
 
 export function FeaturedWorkSection() {
   return (
-    <section id="work" className="bg-secondary/20 py-24 md:py-32">
+    <section id="work" className="bg-background/90 py-24 md:py-32 lg:bg-background/70 lg:backdrop-blur-lg">
       <div className="mx-auto max-w-6xl px-6">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
