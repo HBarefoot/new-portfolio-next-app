@@ -1,6 +1,6 @@
 import Link from "next/link"
 
-import { HeroVideo } from "./hero-video"
+import { HeroScrub } from "./hero-scrub"
 
 export function HeroSection() {
   return (
@@ -8,7 +8,7 @@ export function HeroSection() {
     // reads as the dark ambient treatment in both themes.
     <section className="dark heroA relative flex min-h-screen items-center overflow-hidden bg-background pt-24 text-foreground">
       {/* Background layers */}
-      <HeroVideo />
+      <HeroScrub />
       <div className="ha-grid-layer pointer-events-none absolute inset-0" />
       <div className="ha-glow pointer-events-none absolute inset-0" />
 

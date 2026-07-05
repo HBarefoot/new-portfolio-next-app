@@ -365,20 +365,12 @@ html {
   .heroA .ha-cta { flex-direction: column; align-items: stretch; }
   .heroA .ha-cta .ha-btn { width: 100%; }
 }
-/* Ambient video layer: scrim keeps H1/subhead at AA contrast over the
-   brightest video frames — dark, bottom-left weighted (H1 sits center-left). */
+/* Ambient media layer: scrim keeps H1/subhead at AA contrast over the
+   brightest scrub frames — dark, bottom-left weighted (H1 sits center-left). */
 .heroA .ha-scrim {
   background:
     radial-gradient(110% 100% at 15% 55%, rgba(5, 8, 6, .78) 0%, rgba(5, 8, 6, .42) 48%, rgba(5, 8, 6, 0) 75%),
     linear-gradient(to top, rgba(5, 8, 6, .88) 0%, rgba(5, 8, 6, .3) 34%, rgba(5, 8, 6, .12) 60%, rgba(5, 8, 6, .28) 100%);
-}
-/* Fade-in + slow scale settle once the video is actually playing.
-   Transform/opacity only — compositor-friendly, no layout. */
-.heroA .ha-video-in { animation: haVideoIn 8s cubic-bezier(.22, .61, .36, 1) both; }
-@keyframes haVideoIn {
-  from { opacity: 0; transform: scale(1.045); }
-  22%  { opacity: 1; }
-  to   { opacity: 1; transform: scale(1); }
 }
 
 @media (prefers-reduced-motion: reduce) {
