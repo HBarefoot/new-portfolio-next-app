@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState, useRef } from "react"
+import React, { useState, useRef, useCallback } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -8,6 +8,7 @@ import { FileText, ArrowRight, Loader2 } from "lucide-react"
 import { motion } from "framer-motion"
 import { submitAudit } from "@/actions/submit-audit"
 import { suggestEmail } from "@/lib/mailcheck"
+import TurnstileWidget from "@/components/TurnstileWidget"
 
 declare global {
   interface Window {
@@ -28,6 +29,13 @@ export function LeadMagnetSection() {
   const [error, setError] = useState<string | null>(null)
   const [formatError, setFormatError] = useState<string | null>(null)
   const [suggestion, setSuggestion] = useState<string | null>(null)
+
+  // Anti-spam: hidden honeypot, form-mount time-trap, and Turnstile token.
+  const [honeypot, setHoneypot] = useState("")
+  const [startedAt] = useState(() => Date.now())
+  const [turnstileToken, setTurnstileToken] = useState("")
+  const handleTurnstileVerify = useCallback((token: string) => setTurnstileToken(token), [])
+  const handleTurnstileError = useCallback(() => setTurnstileToken(""), [])
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setEmail(e.target.value)
@@ -64,14 +72,21 @@ export function LeadMagnetSection() {
     setError(null)
 
     try {
-      const response = await submitAudit({
-        email: email.trim(),
-        leadSource: 'Blueprint Download',
-        auditData: {},
-      })
+      const response = await submitAudit(
+        {
+          email: email.trim(),
+          leadSource: 'Blueprint Download',
+          auditData: {},
+        },
+        undefined,
+        { website: honeypot, turnstileToken, startedAt, requireTurnstile: true }
+      )
 
       if (!response.success) {
-        throw new Error(response.message || 'Submission failed')
+        // Surface the server's message inline — e.g. the company-email policy.
+        setError(response.message || 'Submission failed')
+        setIsLoading(false)
+        return
       }
 
       // Hand off the record reference + email to the thank-you page via
@@ -142,6 +157,20 @@ export function LeadMagnetSection() {
           </p>
 
           <form onSubmit={handleSubmit} className="mt-8" noValidate>
+            {/* Honeypot — invisible to humans, irresistible to bots */}
+            <div aria-hidden="true" className="absolute -left-[9999px] top-auto h-px w-px overflow-hidden">
+              <label htmlFor="lead-company-website">Company website</label>
+              <input
+                type="text"
+                id="lead-company-website"
+                name="company_website"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+                tabIndex={-1}
+                autoComplete="off"
+              />
+            </div>
+
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-center">
               <div className="sm:w-72">
                 <label htmlFor="lead-email" className="sr-only">
@@ -205,6 +234,11 @@ export function LeadMagnetSection() {
                 {error}
               </p>
             )}
+
+            {/* Cloudflare Turnstile — renders nothing if no site key is configured */}
+            <div className="mt-4 flex justify-center">
+              <TurnstileWidget onVerify={handleTurnstileVerify} onError={handleTurnstileError} />
+            </div>
 
             <p id="lead-email-note" className="mt-3 text-xs text-muted-foreground">
               No spam. Unsubscribe anytime.

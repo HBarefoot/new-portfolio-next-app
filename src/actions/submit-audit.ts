@@ -1,6 +1,8 @@
 'use server';
 
 import { z } from 'zod';
+import { headers } from 'next/headers';
+import { guardLead, getClientIp } from '@/lib/lead-guard';
 
 // ============ Lead Source Types ============
 export type LeadSource =
@@ -108,6 +110,20 @@ export interface SubmitAuditResult {
     error?: string;
 }
 
+// Anti-spam fields supplied by forms with a UI (honeypot/Turnstile/time-trap).
+// Server actions are POSTable endpoints bots hit directly, so the guard runs
+// here regardless of what the client sends.
+export interface AntiSpamFields {
+    /** Hidden honeypot field — must stay empty. */
+    website?: string;
+    /** Cloudflare Turnstile token from the widget. */
+    turnstileToken?: string;
+    /** Form-mount timestamp for the time-trap. */
+    startedAt?: number;
+    /** Enforce Turnstile — true only for callers that render the widget. */
+    requireTurnstile?: boolean;
+}
+
 // ============ Server Action ============
 export async function submitAudit(
     input: SubmissionInput,
@@ -115,11 +131,43 @@ export async function submitAudit(
         ipAddress?: string;
         userAgent?: string;
         referrer?: string;
-    }
+    },
+    antiSpam?: AntiSpamFields
 ): Promise<SubmitAuditResult> {
     try {
         // Validate input
         const validatedData = submissionSchema.parse(input);
+
+        // Server-authoritative request metadata (client-supplied metadata is a fallback).
+        const requestHeaders = await headers();
+        const ipAddress = metadata?.ipAddress || getClientIp({ headers: requestHeaders });
+        const userAgent = metadata?.userAgent || requestHeaders.get('user-agent') || null;
+        const referrer =
+            metadata?.referrer || requestHeaders.get('referer') || requestHeaders.get('referrer') || null;
+
+        // Shared anti-spam guard — same order as the API routes (honeypot,
+        // Turnstile, company-email policy, rate limit, content heuristics).
+        const guard = await guardLead(
+            {
+                website: antiSpam?.website,
+                turnstileToken: antiSpam?.turnstileToken,
+                startedAt: antiSpam?.startedAt,
+                email: validatedData.email,
+            },
+            {
+                route: 'submit-audit',
+                ip: ipAddress,
+                requireTurnstile: antiSpam?.requireTurnstile ?? false,
+            }
+        );
+        if (!guard.ok) {
+            if (guard.kind === 'reject') {
+                // Company-email policy → friendly message rendered inline.
+                return { success: false, message: guard.error, error: guard.error };
+            }
+            // Bot detection → fake success (nothing is saved).
+            return { success: true, message: 'Submission successful' };
+        }
 
         // Get environment variables
         // Note: NEXT_PUBLIC_STRAPI_API_URL already includes /api, so we use it as base
@@ -146,9 +194,9 @@ export async function submitAudit(
                 leadSource: validatedData.leadSource,
                 status: 'New',
                 submittedAt: new Date().toISOString(),
-                ipAddress: metadata?.ipAddress || null,
-                userAgent: metadata?.userAgent || null,
-                referrer: metadata?.referrer || null,
+                ipAddress,
+                userAgent,
+                referrer,
             },
         };
 
@@ -158,18 +206,18 @@ export async function submitAudit(
             email: validatedData.email,
         });
 
-        // Send to Strapi
-        const headers: Record<string, string> = {
+        // Send to Strapi (local name avoids shadowing the next/headers import)
+        const strapiHeaders: Record<string, string> = {
             'Content-Type': 'application/json',
         };
 
         if (strapiToken) {
-            headers['Authorization'] = `Bearer ${strapiToken}`;
+            strapiHeaders['Authorization'] = `Bearer ${strapiToken}`;
         }
 
         const response = await fetch(`${strapiApiUrl}/audit-submissions`, {
             method: 'POST',
-            headers,
+            headers: strapiHeaders,
             body: JSON.stringify(strapiPayload),
         });
 
