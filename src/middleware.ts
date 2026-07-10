@@ -36,6 +36,16 @@ function setSecurityHeaders(response: NextResponse, request: NextRequest) {
   // This is required for the Preview feature to work
   const cmsUrl = process.env.NEXT_PUBLIC_STRAPI_API_URL?.replace('/api', '') || 'http://localhost:1337';
 
+  // Meta Conversions API Gateway (Cloud Run). The pixel config tells browsers to
+  // POST events here, so without it in connect-src every event send is blocked.
+  // Env-overridable because the Cloud Run hostname changes if the gateway is redeployed.
+  const metaCapiGateway =
+    process.env.NEXT_PUBLIC_META_CAPIG_ORIGIN ||
+    'https://g020343ca36156-capig-un5jvanpzq-uc.a.run.app';
+
+  // Localhost origins are dev-only; production must not advertise them.
+  const isDev = process.env.NODE_ENV !== 'production';
+
   // Set Content Security Policy
   // - frame-ancestors: Allow embedding from Strapi for preview
   // - script-src: Allow GTM, GA, Meta Pixel, Cloudflare, Vercel analytics
@@ -68,6 +78,9 @@ function setSecurityHeaders(response: NextResponse, request: NextRequest) {
       'https://tagmanager.google.com',
       'https://va.vercel-scripts.com',
       'https://connect.facebook.net',
+      // Meta Event Setup Tool loads www.facebook.com/signals/iwl.js. Only needed
+      // when using that tool — standard events are built as tags in GTM, not here.
+      'https://www.facebook.com',
       'https://vercel.live',
       'https://vercel.com',
       'https://snap.licdn.com',
@@ -81,7 +94,13 @@ function setSecurityHeaders(response: NextResponse, request: NextRequest) {
       // Its iframe also relies on frame-src staying undefined (see note above).
       'https://challenges.cloudflare.com',
     ]),
-    directive('img-src', ["'self'", 'data:', 'blob:', 'https:', 'http://localhost:1337']),
+    directive('img-src', [
+      "'self'",
+      'data:',
+      'blob:',
+      'https:',
+      ...(isDev ? ['http://localhost:1337'] : []),
+    ]),
     directive('connect-src', [
       "'self'",
       cmsUrl,
@@ -93,7 +112,9 @@ function setSecurityHeaders(response: NextResponse, request: NextRequest) {
       'https://*.vercel-insights.com',
       'https://www.facebook.com',
       'https://connect.facebook.net',
-      'http://localhost:8000',
+      // Meta Conversions API Gateway — browser POSTs every pixel event here.
+      metaCapiGateway,
+      ...(isDev ? ['http://localhost:8000'] : []),
       'https://performance-service-production.up.railway.app',
       'https://pagespeed.barefootdigital.dev',
       'https://vercel.live',
