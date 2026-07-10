@@ -1,6 +1,5 @@
 'use client';
 
-import { useEffect } from 'react';
 import { LandingPageSection } from '@/types/strapi';
 import {
   LPHeroSection,
@@ -26,15 +25,6 @@ interface Props {
 }
 
 export default function LandingPageRenderer({ sections, calendlyUrl, trackingPixels }: Props) {
-  // Initialize tracking pixels
-  useEffect(() => {
-    // Facebook Pixel
-    if (trackingPixels?.facebookPixel && typeof window !== 'undefined') {
-      // The actual pixel is loaded via Script component below
-      console.log('Facebook Pixel initialized');
-    }
-  }, [trackingPixels]);
-
   const renderSection = (section: LandingPageSection, index: number) => {
     const key = `section-${section.__component}-${section.id || index}`;
 
@@ -92,23 +82,14 @@ export default function LandingPageRenderer({ sections, calendlyUrl, trackingPix
         </>
       )}
 
-      {/* Facebook Pixel */}
-      {trackingPixels?.facebookPixel && (
-        <Script id="facebook-pixel" strategy="afterInteractive">
-          {`
-            !function(f,b,e,v,n,t,s)
-            {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-            n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-            if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-            n.queue=[];t=b.createElement(e);t.async=!0;
-            t.src=v;s=b.getElementsByTagName(e)[0];
-            s.parentNode.insertBefore(t,s)}(window, document,'script',
-            'https://connect.facebook.net/en_US/fbevents.js');
-            fbq('init', '${trackingPixels.facebookPixel}');
-            fbq('track', 'PageView');
-          `}
-        </Script>
-      )}
+      {/*
+        Meta Pixel is intentionally NOT loaded here. It is fired site-wide by GTM
+        (GTM-MGZ8LLPP) via layout.tsx, which wraps /lp/[slug] too, so it is gated by
+        Consent Mode and fires once. A hardcoded fbq('init') here would run outside
+        consent and duplicate the pixel (Duplicate Pixel ID warning). The Strapi
+        `trackingPixels.facebookPixel` field is now unused; route per-page pixels
+        through GTM by path rather than re-adding a snippet here.
+      */}
 
       {/* Render all sections */}
       {sections.map((section, index) => renderSection(section, index))}
