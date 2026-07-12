@@ -43,6 +43,12 @@ function setSecurityHeaders(response: NextResponse, request: NextRequest) {
     process.env.NEXT_PUBLIC_META_CAPIG_ORIGIN ||
     'https://g020343ca36156-capig-un5jvanpzq-uc.a.run.app';
 
+  // Chatwoot live-chat widget origin (self-hosted). The SDK script, its XHR, and
+  // its WebSocket all target this host. Env-overridable to match the GTM/CMS pattern.
+  const chatwootOrigin =
+    process.env.NEXT_PUBLIC_CHATWOOT_BASE_URL || 'https://chatwoot.barefootdigital.dev';
+  const chatwootWs = chatwootOrigin.replace(/^https:/, 'wss:');
+
   // Localhost origins are dev-only; production must not advertise them.
   const isDev = process.env.NODE_ENV !== 'production';
 
@@ -93,6 +99,8 @@ function setSecurityHeaders(response: NextResponse, request: NextRequest) {
       // Cloudflare Turnstile widget (loads challenges.cloudflare.com/turnstile/v0/api.js).
       // Its iframe also relies on frame-src staying undefined (see note above).
       'https://challenges.cloudflare.com',
+      // Chatwoot live-chat widget SDK (loads /packs/js/sdk.js).
+      chatwootOrigin,
     ]),
     directive('img-src', [
       "'self'",
@@ -127,6 +135,9 @@ function setSecurityHeaders(response: NextResponse, request: NextRequest) {
       'https://cal.com',
       // Cloudflare Turnstile challenge/verification calls from the widget
       'https://challenges.cloudflare.com',
+      // Chatwoot live-chat: SDK XHR + realtime WebSocket back to its origin.
+      chatwootOrigin,
+      chatwootWs,
     ]),
   ].join('; ');
 

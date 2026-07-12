@@ -372,4 +372,20 @@ html {
   .heroA .ha-grid-layer { animation: none; opacity: 1; }
 }
 
-/* Chat widget styles moved to src/components/chat-widget.css for lazy loading */
+/* Chatwoot live-chat bubble (bottom-right). The cookie-consent banner renders in
+   the same corner (ConsentBanner position 'bottom right') and sits at the browser
+   z-index max, so it naturally stays on top. Raise the chat launcher so the two
+   don't physically overlap while the banner is visible. Chatwoot injects the
+   launcher into .woot-widget-bubble / .woot--bubble-holder. */
+.woot-widget-bubble,
+.woot--bubble-holder,
+.woot-widget-bubble.woot-elements--right {
+  bottom: 120px !important;
+}
+@media (max-width: 640px) {
+  .woot-widget-bubble,
+  .woot--bubble-holder,
+  .woot-widget-bubble.woot-elements--right {
+    bottom: 96px !important;
+  }
+}

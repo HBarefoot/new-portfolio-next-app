@@ -162,6 +162,11 @@ export default function PrivacyPolicy() {
                   <td>Tag and script management</td>
                 </tr>
                 <tr>
+                  <td>Chatwoot</td>
+                  <td>Functional</td>
+                  <td>Live chat and customer support (self-hosted)</td>
+                </tr>
+                <tr>
                   <td>Cloudflare Analytics</td>
                   <td>Analytics</td>
                   <td>Privacy-friendly, aggregated performance metrics</td>
@@ -240,6 +245,11 @@ export default function PrivacyPolicy() {
                   <td>Resend</td>
                   <td>Transactional email delivery</td>
                   <td>Email address and message content</td>
+                </tr>
+                <tr>
+                  <td>Chatwoot (self-hosted on Railway)</td>
+                  <td>Live chat and customer support</td>
+                  <td>Your IP address, messages, and any details you share in chat</td>
                 </tr>
                 <tr>
                   <td>Anthropic</td>
