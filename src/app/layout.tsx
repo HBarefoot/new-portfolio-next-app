@@ -7,6 +7,7 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import Header from "@/components/Header";
 import { Footer } from "@/components/Footer"; // Updated import
 import ConsentBanner from "@/components/ConsentBanner";
+import ChatwootWidget from "@/components/ChatwootWidget";
 import { JsonLd } from "@/components/JsonLd";
 import { organizationSchema } from "@/lib/schema";
 import "./globals.css";
@@ -207,6 +208,7 @@ export default function RootLayout({
           </div>
         </ThemeProvider>
         <ConsentBanner />
+        <ChatwootWidget />
         <Analytics />
         <SpeedInsights />
       </body>
